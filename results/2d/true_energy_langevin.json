@@ -1,0 +1,50 @@
+{
+  "init": "uniform[-2,2]",
+  "points": [
+    {
+      "eta": 0.001,
+      "steps": 100,
+      "heavy_fraction": 0.5017499923706055
+    },
+    {
+      "eta": 0.001,
+      "steps": 1000,
+      "heavy_fraction": 0.5017499923706055
+    },
+    {
+      "eta": 0.001,
+      "steps": 10000,
+      "heavy_fraction": 0.5017499923706055
+    },
+    {
+      "eta": 0.01,
+      "steps": 100,
+      "heavy_fraction": 0.5005000233650208
+    },
+    {
+      "eta": 0.01,
+      "steps": 1000,
+      "heavy_fraction": 0.5005000233650208
+    },
+    {
+      "eta": 0.01,
+      "steps": 10000,
+      "heavy_fraction": 0.5005000233650208
+    },
+    {
+      "eta": 0.05,
+      "steps": 100,
+      "heavy_fraction": 1.0
+    },
+    {
+      "eta": 0.05,
+      "steps": 1000,
+      "heavy_fraction": 1.0
+    },
+    {
+      "eta": 0.05,
+      "steps": 10000,
+      "heavy_fraction": 1.0
+    }
+  ]
+}

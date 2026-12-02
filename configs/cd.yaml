@@ -1,0 +1,15 @@
+# Deep CNN energy, persistent CD, IGEBM recipe (spec 2.3). Headline CD runs use this unchanged.
+model: cd
+epochs: 40
+lr: 1.0e-4
+beta1: 0.0
+grad_clip: 1.0
+cd_steps: 60
+ld_eta: 10.0
+ld_clip: 0.01
+ld_sigma: 0.005
+cd_alpha: 0.1
+spectral_norm: true
+buffer_size: 10000
+reinit_prob: 0.05
+sample_steps: 200

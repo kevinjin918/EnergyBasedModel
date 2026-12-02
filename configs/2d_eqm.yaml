@@ -1,0 +1,4 @@
+model: eqm
+data: 2d
+eqm_lambda: 1.0
+gd_eta: 0.05

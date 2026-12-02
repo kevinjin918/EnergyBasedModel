@@ -1,0 +1,5 @@
+model: rbm
+cd_k: 5
+epochs: 40
+lr: 1.0e-4
+sample_steps: 1000

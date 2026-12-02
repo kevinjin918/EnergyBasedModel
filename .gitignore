@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- EBM project
+data/
+runs/
+*.pt
+!assets/*.pt
+.DS_Store

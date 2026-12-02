@@ -1,0 +1,8 @@
+# Explicit EqM-E: E(x) = <x, f(x)>, grad_x E regressed onto the EqM target (~1.5-2x cost).
+model: eqme
+epochs: 40
+lr: 1.0e-4
+eqm_c: truncated
+eqm_lambda: 4.0
+gd_eta: 0.02
+sample_steps: 100

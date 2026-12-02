@@ -1,0 +1,8 @@
+# Ablation 5(c): decay function c(gamma) = piecewise
+model: eqm
+epochs: 40
+lr: 1.0e-4
+eqm_c: piecewise
+eqm_lambda: 4.0
+gd_eta: 0.02
+sample_steps: 100

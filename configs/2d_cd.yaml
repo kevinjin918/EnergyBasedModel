@@ -1,0 +1,6 @@
+# 2D: MLP energy + persistent CD with Langevin negatives (2D defaults from ebm/config.py DEFAULTS_2D)
+model: cd
+data: 2d
+beta1: 0.0
+grad_clip: 1.0
+cd_alpha: 0.1

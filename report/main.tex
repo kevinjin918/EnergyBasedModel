@@ -1,0 +1,74 @@
+\documentclass{article}
+\usepackage{iclr2024_conference,times}
+\input{math_commands.tex}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\graphicspath{{../figures/}{../results/}}
+\iclrfinalcopy
+
+\title{Training Energy-Based Models:\\From Contrastive Divergence to Equilibrium Matching}
+\author{TODO Name A, TODO Name B \& TODO Name C \\
+Duke University, ECE 685D Fall 2026}
+
+\begin{document}
+\maketitle
+
+% 9-page limit for the main text; references don't count.
+
+\begin{abstract}
+TODO (write last).
+\end{abstract}
+
+\section{Introduction}
+% Owner: C. What question we ask: what is gained and lost when MCMC is removed from training, then from sampling.
+
+\section{Background and literature review}  % Step 1, owner C
+\subsection{Maximum likelihood needs MCMC; CD-$k$ and persistent CD}
+% (i) why the negative phase needs model samples; CD-k block Gibbs (RBM) vs PCD + Langevin (deep EBM); why CD is biased
+\subsection{Equilibrium Matching}
+% (ii) why c(1)=0 makes data stationary; where (eps - x) c(gamma) comes from (denoising regression, Vincent 2011); why no gamma input
+\subsection{Implicit vs explicit EqM}
+% (iii) what forcing a conservative field buys
+\subsection{Why gradient descent sampling works for EqM but not CD}
+% (iv); summarize progress from \citet{hinton2002} to \citet{wang2025eqm}
+
+\section{Methods}  % owners A (CD) and B (EqM)
+\subsection{Data and architectures}
+\subsection{Contrastive divergence: GB-RBM and deep energy}
+\subsection{Equilibrium Matching and EqM-E}
+\subsection{Samplers and compute accounting (NFE)}
+\subsection{Evaluation protocol}
+% FID on our own MNIST classifier's 128-d features (99.54\% test acc.); state that values are NOT comparable to published FIDs.
+
+\section{Experiments}
+\subsection{2D sanity checks}
+% \begin{figure}[t]\centering\includegraphics[width=\linewidth]{2d_sanity.pdf}\caption{}\end{figure}
+% \input{../figures/tables/heavy_mode.tex}
+\subsection{Samples and quality vs compute}
+% grids: results/grids/*.png ; \includegraphics{fid_vs_nfe.pdf}
+\subsection{How hard is CD to tune? (mini-sweep)}
+% \input{../figures/tables/cd_sweep_stage10.tex}
+\subsection{Stability over training}
+% \includegraphics{fid_over_epochs.pdf}; \input{../figures/tables/headline_fid.tex}
+\subsection{Learned energies as OOD scores}
+% \includegraphics{ood_roc.pdf}; \input{../figures/tables/ood_auroc.tex}
+\subsection{Cost}
+% \input{../figures/tables/cost.tex}
+
+\section{Ablations and discussion}  % Step 5
+% (a) heavy-mode fraction  (b) implicit vs explicit  (c) decay functions  (d) sampling noise
+% (e) composition  (f) RBM vs deep EBM under the same objective  (g) equal-compute comparison + one proposed improvement
+
+\section{Conclusion}
+
+\bibliography{refs}
+\bibliographystyle{iclr2024_conference}
+
+\appendix
+\section{Reproducibility}
+% Point to README; seeds; hardware.
+
+\end{document}

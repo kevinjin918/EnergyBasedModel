@@ -1,0 +1,6 @@
+# GB-RBM, CD-1 (block Gibbs negatives started at the data)
+model: rbm
+cd_k: 1
+epochs: 40
+lr: 1.0e-4
+sample_steps: 1000   # spec: 10^3 Gibbs steps for sample grids
