@@ -33,6 +33,20 @@ GD with per-step noise std 0.03, 200 steps, everything else as above. Figure: `f
   toward the heavy mode, so noisy chains leak across the barrier and don't come back. This is a concrete 5(b)
   point: the explicit energy gives a less accurate landscape near the small mode.
 
+## Sampler init: N(0,I), not uniform (Dec 2) -- decided
+EqM trains on x_gamma = gamma x + (1-gamma) eps with eps ~ N(0,I) (`torch.randn_like`), so at gamma=0 the model
+has only seen Gaussian noise. Uniform[-1,1] has std 0.58: the sampler starts off the training distribution.
+FID (2000 samples, GD 100 steps, eta 0.02), `results/fid_epochs/eqm_s*__uniform.json`:
+
+| init | epoch 10 | 20 | 30 | 40 |
+|---|---|---|---|---|
+| uniform, seed 0 / 1 / 2 | 108 / 102 / 107 | 156 / 80 / 79 | 180 / 201 / 140 | 194 / 188 / 172 |
+| N(0,I), seed 0 | | | | **26** |
+
+With uniform init FID gets *worse* as training goes on: the field becomes accurate near the Gaussian noise shell
+and less useful off it. The uniform-init previews also over-produce 2/3/5/8. All EqM configs now set
+`init: gauss`; every eval passes `--init gauss`. Report: the spec's "start from uniform noise" is wrong for EqM.
+
 ## MNIST speed on Kevin's M3 Pro (Apple GPU / MPS), batch 128, 468 steps/epoch
 | model | s/step | min/epoch | 40 epochs |
 |---|---|---|---|
@@ -48,7 +62,7 @@ EqM-E costs ~2.7x EqM per epoch (double backprop). The GPU was at 98% with 2 job
 the limit: the full `jobs/b_1_train.txt` is ~17,000 shared-seconds -> ~2.3 h wall, plus ~0.5-1 h of evals.
 
 ## Still to do
-- [ ] uniform vs Gaussian sampler init on MNIST (pick one)
+- [x] uniform vs Gaussian sampler init on MNIST: Gaussian (FID 26 vs 194)
 - [ ] EqM / EqM-E MNIST headline (3 seeds), decay functions 5(c), composition 5(e)
 - [x] 5(d) noise 0.03 in 2D
 - [ ] evals: FID over epochs, FID vs NFE (+Nesterov, adaptive), OOD, cost; 5(d) on MNIST

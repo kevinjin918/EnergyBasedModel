@@ -50,8 +50,8 @@ small PR that everyone sees, because all results depend on it.
   uniform init) and 1.00 for eta = 0.05 (discretization bias). Find a setting that recovers 0.8
   (intermediate eta, much longer chains, annealing/tempering, init from N(0,I)?) and report what it took.
   Owner: C, with A.
-- **EqM init:** spec says EqM samples start from uniform noise ("as for EqM"); the paper uses N(0,I).
-  The default is `init: uniform`; try `--init gauss` and pick one (owner: B).
+- ~~EqM init~~ RESOLVED (B, Dec 2): EqM samples start from **N(0,I)** (`init: gauss` in configs/eqm*). It trains on
+  Gaussian noise; uniform init gives FID ~190 vs 26 and gets worse with training. See notes/b_eqm.md.
 - U-Net is 3.8M params (width 64, mults 1-2-2, 1 ResBlock/level); the spec says ≈3M. Fine unless the TA objects.
 - 5(e) composition: decide what "class-conditional" means (single digit per model?), see `scripts/compose_eqm.py`.
 
