@@ -19,6 +19,20 @@ Observations (seed 0):
   watershed sits right of x=0, so ~80% of the init box flows to the heavy mode. Implicit EqM's ‖f‖ has a third zero
   between the modes (the saddle on the watershed), visible in the ‖f‖ contour.
 
+## 5(d) sampling noise in 2D (Dec 2): `jobs/b_2d_noise.txt`, results `results/2d/*__noise0.03.json`
+GD with per-step noise std 0.03, 200 steps, everything else as above. Figure: `figures/2d_eqm_noise.pdf`.
+
+| model | heavy fraction, noiseless | heavy fraction, noise 0.03 | within-mode std, noise 0.03 (truth 0.125) |
+|---|---|---|---|
+| EqM | 0.805, 0.803, 0.805 | 0.802, 0.802, 0.803 | 0.06 (heavy), 0.07 (light) |
+| EqM-E | 0.781, 0.784, 0.787 | 0.890, 0.902, 0.916 | 0.09 / 0.06 (heavy), 0.17 / 0.07 (light) |
+
+- Noise fixes the point collapse: samples now spread around each mode (std about half the true 0.125; more
+  noise or annealing would widen them further).
+- EqM keeps the 0.80 split. **EqM-E drifts to about 0.90**: its light-mode minimum is shallow and already pulled
+  toward the heavy mode, so noisy chains leak across the barrier and don't come back. This is a concrete 5(b)
+  point: the explicit energy gives a less accurate landscape near the small mode.
+
 ## MNIST speed on Kevin's M3 Pro (Apple GPU / MPS), batch 128, 468 steps/epoch
 | model | s/step | min/epoch | 40 epochs |
 |---|---|---|---|
@@ -28,4 +42,6 @@ Observations (seed 0):
 ## Still to do
 - [ ] uniform vs Gaussian sampler init on MNIST (pick one)
 - [ ] EqM / EqM-E MNIST headline (3 seeds), decay functions 5(c), composition 5(e)
-- [ ] evals: FID over epochs, FID vs NFE (+Nesterov, adaptive), OOD, cost; 5(d) noise 0.03 in 2D + MNIST
+- [x] 5(d) noise 0.03 in 2D
+- [ ] evals: FID over epochs, FID vs NFE (+Nesterov, adaptive), OOD, cost; 5(d) on MNIST
+- GPU plan: `jobs/b_0_timing.txt` (1 epoch each) -> `jobs/b_1_train.txt` -> `jobs/b_2_eval.txt`

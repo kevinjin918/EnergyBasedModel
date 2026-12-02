@@ -1,0 +1,2 @@
+# Role B, 5(d) in 2D: CPU, seconds. Writes results/2d/*__noise0.03.json
+python scripts/sanity_2d.py --runs runs/2d_eqm_s0 runs/2d_eqm_s1 runs/2d_eqm_s2 runs/2d_eqme_s0 runs/2d_eqme_s1 runs/2d_eqme_s2 --noise 0.03 --out figures/2d_eqm_noise.pdf
