@@ -1,0 +1,6 @@
+# Role B, stage 3: cost, run ALONE (--jobs 1) so timings aren't inflated by other jobs sharing the GPU.
+# Training s/epoch from a clean 1-epoch run; sampling s/1000 images measured on that model.
+python3 train.py --config configs/eqm.yaml  --set epochs=1 name=cost_eqm
+python3 train.py --config configs/eqme.yaml --set epochs=1 name=cost_eqme
+python3 scripts/eval_cost.py --run runs/cost_eqm
+python3 scripts/eval_cost.py --run runs/cost_eqme

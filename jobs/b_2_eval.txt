@@ -27,8 +27,5 @@ python3 scripts/eval_ood.py --run runs/eqm_s2
 python3 scripts/eval_ood.py --run runs/eqme_s0
 python3 scripts/eval_ood.py --run runs/eqme_s1
 python3 scripts/eval_ood.py --run runs/eqme_s2
-# cost (must be the same GPU type as the other roles' cost numbers)
-python3 scripts/eval_cost.py --run runs/eqm_s0
-python3 scripts/eval_cost.py --run runs/eqme_s0
 # 5(e) composition
 python3 scripts/compose_eqm.py --runs runs/eqm_c0 runs/eqm_c1

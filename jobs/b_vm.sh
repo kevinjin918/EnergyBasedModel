@@ -44,6 +44,7 @@ case "${1:-}" in
     setup
     python3 scripts/run_queue.py jobs/b_1_train.txt --jobs "$JOBS" --gpus 0 || echo "some training jobs failed"
     python3 scripts/run_queue.py jobs/b_2_eval.txt --jobs "$JOBS" --gpus 0 || echo "some eval jobs failed"
+    python3 scripts/run_queue.py jobs/b_3_cost.txt --jobs 1 --gpus 0 || echo "some cost jobs failed"
     echo "DONE $(date)" ;;
   *) echo "usage: bash jobs/b_vm.sh timing|all"; exit 1 ;;
 esac
