@@ -27,10 +27,11 @@ def main():
     ap.add_argument("--runs", nargs=2, required=True)
     ap.add_argument("--n", type=int, default=16)
     ap.add_argument("--steps", type=int, default=200)
+    ap.add_argument("--init", default="gauss", help="sampler start: gauss (N(0,I), matches training noise) or uniform")
     a = ap.parse_args()
     dev = get_device()
     (ma, cfg, _), (mb, _, _) = [load_model(Path(r), "final", dev) for r in a.runs]
-    x0 = init_noise(a.n, ma.shape, cfg["init"], dev)
+    x0 = init_noise(a.n, ma.shape, a.init, dev)
     rows = []
     for field in (ma.field, mb.field, lambda z: ma.field(z) + mb.field(z)):
         seed_all(0)
