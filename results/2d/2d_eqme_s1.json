@@ -1,0 +1,12 @@
+{
+  "run": "2d_eqme_s1",
+  "model": "eqme",
+  "seed": 1,
+  "heavy_fraction": 0.7835000157356262,
+  "nfe": 200.0,
+  "noise": null,
+  "f_norm_at_centers": [
+    0.1091935858130455,
+    0.28288570046424866
+  ]
+}

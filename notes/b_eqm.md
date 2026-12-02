@@ -1,0 +1,31 @@
+# Role B (EqM family): running notes for the report
+
+## 2D gate: PASSED (Dec 2)
+`configs/2d_eqm.yaml`, `configs/2d_eqme.yaml`, seeds 0–2, 200 epochs, CPU (~10 s per run).
+GD sampler: 200 steps, eta=0.05, uniform init on [-2,2]^2. Results in `results/2d/2d_eqm*_s*.json`.
+
+| model | heavy-mode fraction (truth 0.80) | ‖f‖ at heavy / light center |
+|---|---|---|
+| EqM (implicit) | 0.805, 0.803, 0.806 | 0.16 / 0.04, 0.17 / 0.06, 0.15 / 0.05 |
+| EqM-E (explicit) | 0.781, 0.784, 0.787 | 0.11 / 0.29, 0.11 / 0.28, 0.10 / 0.29 |
+
+Observations (seed 0):
+- ‖f‖ is small at the data but not exactly 0: median ‖f‖ over data points is 0.36 vs 1.82 over uniform noise
+  (ratio ≈ 0.2 for both models). The scale check passes: data and noise are on the same scale.
+- **Plain gradient descent collapses each mode to one point** (sample std = 0 inside each mode). Samples sit at
+  x ≈ −1.06 / +0.98 (EqM) and −1.04 / +0.85 (EqM-E). EqM-E's light-mode fixed point is pulled 0.15 toward the
+  other mode, more than the mode's std (0.125). That motivates 5(d): noise during sampling should restore spread.
+- The heavy-mode fraction from noiseless GD comes from the **basin split of the uniform init**: the learned
+  watershed sits right of x=0, so ~80% of the init box flows to the heavy mode. Implicit EqM's ‖f‖ has a third zero
+  between the modes (the saddle on the watershed), visible in the ‖f‖ contour.
+
+## MNIST speed on Kevin's M3 Pro (Apple GPU / MPS), batch 128, 468 steps/epoch
+| model | s/step | min/epoch | 40 epochs |
+|---|---|---|---|
+| EqM | 0.44 | 3.4 | ~2.3 h |
+| EqM-E | 3.50 | 27 | ~18 h (not feasible: needs CUDA) |
+
+## Still to do
+- [ ] uniform vs Gaussian sampler init on MNIST (pick one)
+- [ ] EqM / EqM-E MNIST headline (3 seeds), decay functions 5(c), composition 5(e)
+- [ ] evals: FID over epochs, FID vs NFE (+Nesterov, adaptive), OOD, cost; 5(d) noise 0.03 in 2D + MNIST
