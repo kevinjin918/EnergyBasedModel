@@ -6,3 +6,5 @@ eqm_c: piecewise
 eqm_lambda: 4.0
 gd_eta: 0.02
 sample_steps: 100
+# Sampler starts from N(0,I), the training noise at gamma=0 (uniform init: FID 194 vs 26, see notes/b_eqm.md)
+init: gauss

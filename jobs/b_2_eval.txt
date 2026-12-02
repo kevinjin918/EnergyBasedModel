@@ -1,25 +1,26 @@
-# Role B, stage 2: evals (each writes results/**.json). Skip lines whose run doesn't exist.
-# Init decision (sampler init uniform vs N(0,I)) on eqm_s0:
-python3 scripts/eval_fid.py --run runs/eqm_s0 --ckpts final --init gauss --tag gauss
+# Role B, stage 2: evals (each writes results/**.json). All EqM sampling starts from N(0,I) (--init gauss).
+# Ablation: uniform init. eqm_s{0,1,2}__uniform.json (all ckpts) already exist; add EqM-E for completeness:
+python3 scripts/eval_fid.py --run runs/eqme_s0 --init uniform --tag uniform
+python3 scripts/eval_nfe.py --run runs/eqm_s0 --init uniform --tag uniform --no-extras
 # FID over epochs (all checkpoints)
-python3 scripts/eval_fid.py --run runs/eqm_s0
-python3 scripts/eval_fid.py --run runs/eqm_s1
-python3 scripts/eval_fid.py --run runs/eqm_s2
-python3 scripts/eval_fid.py --run runs/eqme_s0
-python3 scripts/eval_fid.py --run runs/eqme_s1
-python3 scripts/eval_fid.py --run runs/eqme_s2
-python3 scripts/eval_fid.py --run runs/eqm_linear_s0
-python3 scripts/eval_fid.py --run runs/eqm_piecewise_s0
+python3 scripts/eval_fid.py --init gauss --run runs/eqm_s0
+python3 scripts/eval_fid.py --init gauss --run runs/eqm_s1
+python3 scripts/eval_fid.py --init gauss --run runs/eqm_s2
+python3 scripts/eval_fid.py --init gauss --run runs/eqme_s0
+python3 scripts/eval_fid.py --init gauss --run runs/eqme_s1
+python3 scripts/eval_fid.py --init gauss --run runs/eqme_s2
+python3 scripts/eval_fid.py --init gauss --run runs/eqm_linear_s0
+python3 scripts/eval_fid.py --init gauss --run runs/eqm_piecewise_s0
 # FID vs NFE (GD budgets + Nesterov + adaptive points)
-python3 scripts/eval_nfe.py --run runs/eqm_s0
-python3 scripts/eval_nfe.py --run runs/eqm_s1
-python3 scripts/eval_nfe.py --run runs/eqm_s2
-python3 scripts/eval_nfe.py --run runs/eqme_s0
-python3 scripts/eval_nfe.py --run runs/eqme_s1
-python3 scripts/eval_nfe.py --run runs/eqme_s2
+python3 scripts/eval_nfe.py --init gauss --run runs/eqm_s0
+python3 scripts/eval_nfe.py --init gauss --run runs/eqm_s1
+python3 scripts/eval_nfe.py --init gauss --run runs/eqm_s2
+python3 scripts/eval_nfe.py --init gauss --run runs/eqme_s0
+python3 scripts/eval_nfe.py --init gauss --run runs/eqme_s1
+python3 scripts/eval_nfe.py --init gauss --run runs/eqme_s2
 # 5(d): sampling noise
-python3 scripts/eval_nfe.py --run runs/eqm_s0  --noise 0.03 --tag noise
-python3 scripts/eval_nfe.py --run runs/eqme_s0 --noise 0.03 --tag noise
+python3 scripts/eval_nfe.py --init gauss --run runs/eqm_s0  --noise 0.03 --tag noise
+python3 scripts/eval_nfe.py --init gauss --run runs/eqme_s0 --noise 0.03 --tag noise
 # OOD AUROC (FashionMNIST, KMNIST)
 python3 scripts/eval_ood.py --run runs/eqm_s0
 python3 scripts/eval_ood.py --run runs/eqm_s1
