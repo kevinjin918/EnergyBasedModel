@@ -14,17 +14,22 @@ JOBS="${JOBS:-5}"
 export PYTHONWARNINGS=ignore
 
 setup() {
-  if [ ! -d .venv ]; then python3 -m venv .venv; fi
-  . .venv/bin/activate
-  pip -q install -r requirements.txt
-  python -c "import torch; assert torch.cuda.is_available(), 'no CUDA'; print(torch.cuda.get_device_name(0))"
+  # reuse a system PyTorch with CUDA if there is one (saves GBs of disk); else make a venv
+  if ! python3 -c "import torch; assert torch.cuda.is_available()" 2>/dev/null; then
+    if [ ! -d .venv ]; then python3 -m venv .venv; fi
+    . .venv/bin/activate
+    pip -q install -r requirements.txt
+  fi
+  python3 -c "import numpy, scipy, sklearn, matplotlib, yaml, torchvision" 2>/dev/null \
+    || pip -q install --user --break-system-packages numpy scipy scikit-learn matplotlib pyyaml torchvision
+  python3 -c "import torch; assert torch.cuda.is_available(), 'no CUDA'; print(torch.cuda.get_device_name(0))"
   # download every dataset once, before parallel jobs race on it
-  python -c "from ebm.data import _load_raw as L; [L(n, t) for n in ('mnist','fashion','kmnist') for t in (True, False)]"
+  python3 -c "from ebm.data import _load_raw as L; [L(n, t) for n in ('mnist','fashion','kmnist') for t in (True, False)]"
 }
 
 timing() {
-  python scripts/run_queue.py jobs/b_0_timing.txt --jobs 2 --gpus 0
-  python - <<'EOF'
+  python3 scripts/run_queue.py jobs/b_0_timing.txt --jobs 2 --gpus 0
+  python3 - <<'EOF'
 import json
 for r in ("time_eqm", "time_eqme"):
     m = json.load(open(f"runs/{r}/meta.json"))
@@ -37,8 +42,8 @@ case "${1:-}" in
   timing) setup; timing ;;
   all)
     setup
-    python scripts/run_queue.py jobs/b_1_train.txt --jobs "$JOBS" --gpus 0 || echo "some training jobs failed"
-    python scripts/run_queue.py jobs/b_2_eval.txt --jobs "$JOBS" --gpus 0 || echo "some eval jobs failed"
+    python3 scripts/run_queue.py jobs/b_1_train.txt --jobs "$JOBS" --gpus 0 || echo "some training jobs failed"
+    python3 scripts/run_queue.py jobs/b_2_eval.txt --jobs "$JOBS" --gpus 0 || echo "some eval jobs failed"
     echo "DONE $(date)" ;;
   *) echo "usage: bash jobs/b_vm.sh timing|all"; exit 1 ;;
 esac

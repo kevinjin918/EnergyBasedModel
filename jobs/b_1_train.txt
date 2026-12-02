@@ -1,15 +1,15 @@
 # Role B, stage 1: MNIST training. Run with: python scripts/run_queue.py jobs/b_1_train.txt --jobs 3 --gpus 0
 # Ordered by priority (must -> nice); cut from the bottom if GPU time is short.
 # must: headline seed 0 for both models
-python train.py --config configs/eqm.yaml  --set seed=0
-python train.py --config configs/eqme.yaml --set seed=0
+python3 train.py --config configs/eqm.yaml  --set seed=0
+python3 train.py --config configs/eqme.yaml --set seed=0
 # should: 5(c) decay functions, extra headline seeds
-python train.py --config configs/eqm_linear.yaml
-python train.py --config configs/eqm_piecewise.yaml
-python train.py --config configs/eqm.yaml  --set seed=1
-python train.py --config configs/eqm.yaml  --set seed=2
-python train.py --config configs/eqme.yaml --set seed=1
-python train.py --config configs/eqme.yaml --set seed=2
+python3 train.py --config configs/eqm_linear.yaml
+python3 train.py --config configs/eqm_piecewise.yaml
+python3 train.py --config configs/eqm.yaml  --set seed=1
+python3 train.py --config configs/eqm.yaml  --set seed=2
+python3 train.py --config configs/eqme.yaml --set seed=1
+python3 train.py --config configs/eqme.yaml --set seed=2
 # nice: 5(e) composition (single-digit class-conditional models, 20 epochs: ~1/10 of the data each)
-python train.py --config configs/eqm.yaml --set "classes=[0]" name=eqm_c0 epochs=20
-python train.py --config configs/eqm.yaml --set "classes=[1]" name=eqm_c1 epochs=20
+python3 train.py --config configs/eqm.yaml --set "classes=[0]" name=eqm_c0 epochs=20
+python3 train.py --config configs/eqm.yaml --set "classes=[1]" name=eqm_c1 epochs=20

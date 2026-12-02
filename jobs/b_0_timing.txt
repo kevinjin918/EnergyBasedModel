@@ -1,4 +1,4 @@
 # Role B, stage 0: measure cost before committing GPU hours (~5 min on a modern GPU).
 # Read runs/time_*/meta.json -> sec_per_epoch, multiply by 40 for a full run.
-python train.py --config configs/eqm.yaml  --set epochs=1 name=time_eqm
-python train.py --config configs/eqme.yaml --set epochs=1 name=time_eqme
+python3 train.py --config configs/eqm.yaml  --set epochs=1 name=time_eqm
+python3 train.py --config configs/eqme.yaml --set epochs=1 name=time_eqme
