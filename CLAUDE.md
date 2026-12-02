@@ -7,9 +7,9 @@ that reproduces every figure and table.
 ## Ownership (one writer per area, to avoid merge conflicts)
 | Area | Owner | Files |
 |---|---|---|
-| CD family: GB-RBM, deep CNN energy, Langevin, CD mini-sweep, 5(f) | A | `ebm/models.py` (RBM, CDEnergy), `scripts/run_cd_sweep.py`, `configs/rbm_*`, `configs/cd.yaml`, `configs/2d_cd.yaml` |
-| EqM family: implicit/explicit EqM, GD/Nesterov/adaptive, ablations 5(b)–(e) | B | `ebm/models.py` (EqM, c_gamma), `ebm/nets.py` (UNet), `scripts/compose_eqm.py`, `configs/eqm*`, `configs/2d_eqm*` |
-| Eval, 2D, figures, writing | C | `ebm/eval/*`, `scripts/sanity_2d.py`, `scripts/make_figures.py`, `report/`, `README.md` |
+| CD family: GB-RBM, deep CNN energy, Langevin, CD mini-sweep, 5(f) | A (Harish) | `ebm/models.py` (RBM, CDEnergy), `scripts/run_cd_sweep.py`, `configs/rbm_*`, `configs/cd.yaml`, `configs/2d_cd.yaml` |
+| EqM family: implicit/explicit EqM, GD/Nesterov/adaptive, ablations 5(b)–(e) | B (Kevin) | `ebm/models.py` (EqM, c_gamma), `ebm/nets.py` (UNet), `scripts/compose_eqm.py`, `configs/eqm*`, `configs/2d_eqm*` |
+| Eval, 2D, figures, writing | C (partner 3) | `ebm/eval/*`, `scripts/sanity_2d.py`, `scripts/make_figures.py`, `report/`, `README.md` |
 
 Anything else (`ebm/data.py`, `ebm/samplers.py`, `ebm/config.py`, `ebm/utils.py`, `train.py`): change it only in a
 small PR that everyone sees, because all results depend on it.

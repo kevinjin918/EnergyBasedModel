@@ -18,9 +18,18 @@ Don't edit another owner's files; shared files (`ebm/data.py`, `ebm/samplers.py`
 ## Roles
 | Role | Who | GPU load | Branch |
 |---|---|---|---|
-| A: CD family (RBM, CNN energy, CD sweep) | Kevin | heaviest, start tonight | `a/cd` |
-| B: EqM family (EqM, EqM-E, ablations 5b–5e) | partner 1 | medium | `b/eqm` |
-| C: 2D checks, eval, figures, writing | partner 2 | light (2D runs on CPU) | `c/eval` |
+| A: CD family (RBM, CNN energy, CD sweep) | Harish | heaviest, start tonight | `a/cd` |
+| B: EqM family (EqM, EqM-E, ablations 5b–5e) | Kevin | medium | `b/eqm` |
+| C: 2D checks, eval, figures, writing | partner 3 | light (2D runs on CPU) | `c/eval` |
+
+**Scope:** Ximan confirmed a 3-person team is fine for this 4-person project, with reduced expectations.
+Do the core items first. If time runs short, cut from the bottom of this list, and say in the report what was
+cut and why:
+1. Must have: 2D sanity figure; all four models on MNIST with sample grids; FID over epochs; FID vs NFE;
+   OOD AUROC on both pairs; the CD mini-sweep at 10 epochs; cost table; literature review; 5(b) implicit vs explicit; 5(g).
+2. Should have: 3 seeds for the headline models (otherwise 1 seed, stated clearly); sweep stage 40;
+   CD replay-buffer init; 5(a), 5(c), 5(f).
+3. Nice to have: 5(d) sampling noise; 5(e) composition; autoencoder OOD baseline.
 
 ## Deadlines
 | When | Milestone |
