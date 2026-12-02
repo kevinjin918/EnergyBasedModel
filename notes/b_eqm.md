@@ -39,6 +39,14 @@ GD with per-step noise std 0.03, 200 steps, everything else as above. Figure: `f
 | EqM | 0.44 | 3.4 | ~2.3 h |
 | EqM-E | 3.50 | 27 | ~18 h (not feasible: needs CUDA) |
 
+## A100 timing (Dec 2), GCP `nb-a100-2` (A100-SXM4-40GB), 1 epoch each, the two jobs sharing the GPU
+| model | s/epoch (2 jobs sharing) | 40 epochs |
+|---|---|---|
+| EqM | 32 | ~21 min |
+| EqM-E | 87 | ~58 min |
+EqM-E costs ~2.7x EqM per epoch (double backprop). The GPU was at 98% with 2 jobs, so throughput is
+the limit: the full `jobs/b_1_train.txt` is ~17,000 shared-seconds -> ~2.3 h wall, plus ~0.5-1 h of evals.
+
 ## Still to do
 - [ ] uniform vs Gaussian sampler init on MNIST (pick one)
 - [ ] EqM / EqM-E MNIST headline (3 seeds), decay functions 5(c), composition 5(e)
