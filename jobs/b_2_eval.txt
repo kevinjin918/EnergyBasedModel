@@ -18,6 +18,9 @@ python3 scripts/eval_nfe.py --init gauss --run runs/eqm_s2
 python3 scripts/eval_nfe.py --init gauss --run runs/eqme_s0
 python3 scripts/eval_nfe.py --init gauss --run runs/eqme_s1
 python3 scripts/eval_nfe.py --init gauss --run runs/eqme_s2
+# 5(c): FID vs steps for the decay-function ablations
+python3 scripts/eval_nfe.py --init gauss --run runs/eqm_linear_s0 --no-extras
+python3 scripts/eval_nfe.py --init gauss --run runs/eqm_piecewise_s0 --no-extras
 # 5(d): sampling noise
 python3 scripts/eval_nfe.py --init gauss --run runs/eqm_s0  --noise 0.03 --tag noise
 python3 scripts/eval_nfe.py --init gauss --run runs/eqme_s0 --noise 0.03 --tag noise
