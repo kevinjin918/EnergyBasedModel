@@ -1,0 +1,46 @@
+{
+  "run": "eqm_piecewise_s0",
+  "model": "eqm",
+  "seed": 0,
+  "epoch": 40,
+  "init": "gauss",
+  "noise": null,
+  "eta": 0.01,
+  "points": [
+    {
+      "sampler": "gd",
+      "steps": 25,
+      "nfe": 25.0,
+      "fid": 58.097052830143866,
+      "sample_sec": 35.239561332855374
+    },
+    {
+      "sampler": "gd",
+      "steps": 50,
+      "nfe": 50.0,
+      "fid": 49.580595386192726,
+      "sample_sec": 70.77607454080135
+    },
+    {
+      "sampler": "gd",
+      "steps": 100,
+      "nfe": 100.0,
+      "fid": 47.807308382665724,
+      "sample_sec": 143.07727733277716
+    },
+    {
+      "sampler": "gd",
+      "steps": 200,
+      "nfe": 200.0,
+      "fid": 54.046890396064555,
+      "sample_sec": 287.6774994987063
+    },
+    {
+      "sampler": "gd",
+      "steps": 400,
+      "nfe": 400.0,
+      "fid": 81.91840746674211,
+      "sample_sec": 576.323148665484
+    }
+  ]
+}

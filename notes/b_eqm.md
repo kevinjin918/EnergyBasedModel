@@ -112,7 +112,26 @@ energy (useful for composition by adding energies, or for likelihood-style scori
 
 Linear matches truncated at >= 100 steps but needs more steps (its field is weaker near the noise: c(0)=1 but
 decays immediately). Piecewise samples are recognizable digits with thin broken strokes and too many 8s, yet
-FID never goes below ~170. See the step-size check below.
+FID never goes below ~170 at the default eta.
+
+**5(c) step-size check (Dec 3, `scripts/eqm_eta_sweep.py`, local Apple GPU from final.pt, `results/fid_nfe/
+eqm_piecewise_s0__eta*.json`):** piecewise c(0)=b=4, so near the noise its field is 4x larger than truncated's and
+eta=0.02 is effectively a 4x larger step. FID, GD from N(0,I):
+
+| eta | 25 steps | 50 | 100 | 200 | 400 |
+|---|---|---|---|---|---|
+| 0.04 | 746 | 744 | 781 | 857 | 978 |
+| 0.02 (paper default) | 172 | 168 | 180 | 224 | 346 |
+| 0.01 | 58 | 50 | 48 | 54 | 82 |
+| **0.005** | 68 | 28.4 | **22.5** | **21.5** | 25.9 |
+
+With eta scaled by 1/c(0) piecewise reaches 22.5 at 100 NFE, better than truncated (26.1, same seed and NFE) and
+linear (25.5). So the decay function does not make the model worse; it changes the field's scale, and the
+sampler step must be rescaled with it (eta * c(0) ~ 0.02 works for all three). Too large a step drifts: FID grows
+with more steps at every eta >= 0.01. Report: "the paper's eta assumes c(0)=1".
+Sanity control for running evals on the Mac: eqm_s0, eta 0.02, 50 steps gives 24.8 locally vs 26.3 on the A100.
+Gotcha: runs trained before the init decision have `init: uniform` in their saved config.json, so local evals
+must pass `--init gauss` (a first sweep without it gave ~190 everywhere and was discarded).
 
 **5(d) sampling noise 0.03 on MNIST (seed 0):** hurts. EqM GD 100: 26.1 -> 40.4, GD 200: 34.0 -> 62.7;
 EqM-E GD 100: 54.5 -> 60.1. In 2D noise restored spread around each mode; on MNIST GD from N(0,I) already gives
@@ -129,6 +148,6 @@ clean 0s / 1s; the sum gives blobs and fragments. Expected: adding fields is a p
 - [x] EqM / EqM-E MNIST headline (3 seeds), decay functions 5(c), composition 5(e)
 - [x] 5(d) noise 0.03 in 2D and on MNIST
 - [x] evals: FID over epochs, FID vs NFE (+Nesterov, adaptive), OOD, cost
-- [ ] piecewise step-size check (`scripts/eqm_eta_sweep.py`, runs locally from final.pt)
+- [x] piecewise step-size check: eta 0.005 rescues it (FID 22.5 at 100 steps)
 - [ ] write-up: EqM / EqM-E methods, 5(b)-(e)
 - [ ] for C: fid_vs_nfe needs a log y-axis (5-step FIDs of ~1480 flatten everything else)

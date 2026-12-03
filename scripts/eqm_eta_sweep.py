@@ -4,7 +4,9 @@ Why: c(gamma) sets the field's magnitude near the noise. Truncated/linear have c
 c(0)=4, so the paper's eta=0.02 is effectively 4x larger for piecewise. This checks whether a smaller eta
 rescues it.
 
-    python scripts/eqm_eta_sweep.py --run runs/eqm_piecewise_s0 --etas 0.005,0.01,0.02
+    python scripts/eqm_eta_sweep.py --run runs/eqm_piecewise_s0 --init gauss --etas 0.005,0.01,0.02
+
+(--init gauss matters: runs trained before Dec 2 have init: uniform in their saved config.json.)
 
 Each (eta) runs ONE noiseless GD trajectory per sample and measures FID at every checkpoint step; with no
 noise this equals separate runs of each length from the same init. NFE comes from the sampler.
