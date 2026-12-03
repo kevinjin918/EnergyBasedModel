@@ -149,5 +149,5 @@ clean 0s / 1s; the sum gives blobs and fragments. Expected: adding fields is a p
 - [x] 5(d) noise 0.03 in 2D and on MNIST
 - [x] evals: FID over epochs, FID vs NFE (+Nesterov, adaptive), OOD, cost
 - [x] piecewise step-size check: eta 0.005 rescues it (FID 22.5 at 100 steps)
-- [ ] write-up: EqM / EqM-E methods, 5(b)-(e)
+- [x] write-up draft: report/b_eqm_methods.tex, report/b_eqm_ablations.tex (C: \\input them; ~3 pages, needs trimming)
 - [ ] for C: fid_vs_nfe needs a log y-axis (5-step FIDs of ~1480 flatten everything else)
