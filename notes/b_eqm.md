@@ -61,9 +61,74 @@ and less useful off it. The uniform-init previews also over-produce 2/3/5/8. All
 EqM-E costs ~2.7x EqM per epoch (double backprop). The GPU was at 98% with 2 jobs, so throughput is
 the limit: the full `jobs/b_1_train.txt` is ~17,000 shared-seconds -> ~2.3 h wall, plus ~0.5-1 h of evals.
 
+## MNIST results (Dec 2), A100 run, Gaussian init, 2000 samples vs 5000 test images
+All 10 trainings and every eval finished with no failures on the first attempt with the paper defaults
+(truncated c, a=0.8, lambda=4, lr 1e-4, 40 epochs); the only change from the spec was the N(0,I) sampler init.
+Logs: `log.jsonl`/`meta.json` per run (gitignored `runs/`); results in `results/`.
+
+**Headline (final epoch, GD 100 steps, eta 0.02):** EqM 23.2 +- 2.0 (26.1 / 21.5 / 22.0),
+EqM-E 60.4 +- 4.4 (54.5 / 65.1 / 61.5). Final training loss ~1.82 (EqM) and ~1.80 (EqM-E) for every seed.
+
+**FID vs NFE (mean +- std over 3 seeds), `results/fid_nfe/eqm*_s*.json`:**
+
+| sampler, steps | EqM | EqM-E |
+|---|---|---|
+| GD 10 | ~230 | ~250 |
+| GD 20 | 29.5 +- 0.9 | 27.4 +- 1.1 |
+| GD 50 | 24.6 +- 1.3 | **27.0 +- 1.1** |
+| GD 100 (headline) | 23.2 +- 2.0 | 60.4 +- 4.4 |
+| GD 200 | 26.6 +- 5.2 | 182.7 +- 19.8 |
+| Nesterov 100 (eta/2, mu 0.3) | **20.1 +- 1.7** | 33.1 +- 1.9 |
+| adaptive (tau 0.02, cap 200) | 26.6 (NFE 197) | 182.7 (NFE 199) |
+
+- **EqM-E is as good as EqM at 20-50 steps but degrades with more steps.** At 100 steps its grid over-produces
+  thin 1s, and at 200 FID is ~180. The explicit energy keeps descending past the data toward low-energy thin
+  strokes, so EqM-E needs early stopping, while implicit EqM is flat from 50 to 200 steps (its field is ~0 at
+  the data, so extra steps barely move samples). Report both the 100-step number and the best-budget number.
+- Nesterov is the best sampler for EqM (20.1 at 100 NFE).
+- Adaptive with tau=0.02 almost never stops early (NFE 197-199 of 200): ||f||/sqrt(d) at the samples stays above
+  0.02, so it equals GD 200. A larger tau would be needed for it to save compute.
+- 5 GD steps give FID ~1480 for every model: samples are still noise.
+
+**OOD AUROC (MNIST vs Fashion / KMNIST):** EqM with ||f(x)||: 1.000 / 0.980 +- 0.003. EqM-E with E(x):
+0.990 / 0.904 +- 0.004. The implicit field norm is the better OOD score, especially on KMNIST.
+
+**Cost, measured alone on the A100 (`results/cost`):** training 14.5 s/epoch (EqM) vs 86.4 (EqM-E) = 6.0x;
+sampling 1000 images at 100 steps 13.5 s vs 29.5 s = 2.2x. Same 3,775,233-parameter U-Net. (The 2.7x in the timing
+section above was measured with 2 jobs sharing the GPU.)
+
+**5(b) verdict, which to ship:** implicit EqM. Better or equal FID at every budget >= 50 steps, robust to the step
+count, better OOD, 6x cheaper to train and 2x cheaper to sample. EqM-E's only advantages are that it has a scalar
+energy (useful for composition by adding energies, or for likelihood-style scoring) and that it matches EqM at
+20-50 steps if you stop early.
+
+**5(c) decay functions (seed 0, final epoch):**
+
+| c(gamma) | FID GD 20 | 50 | 100 | 200 |
+|---|---|---|---|---|
+| truncated (default) | 29.9 | 26.3 | 26.1 | 34.0 |
+| linear | 186.6 | 31.2 | 25.5 | 26.7 |
+| piecewise (b=4) | 177.0 | 169.5 | 181.3 | 224.7 |
+
+Linear matches truncated at >= 100 steps but needs more steps (its field is weaker near the noise: c(0)=1 but
+decays immediately). Piecewise samples are recognizable digits with thin broken strokes and too many 8s, yet
+FID never goes below ~170. See the step-size check below.
+
+**5(d) sampling noise 0.03 on MNIST (seed 0):** hurts. EqM GD 100: 26.1 -> 40.4, GD 200: 34.0 -> 62.7;
+EqM-E GD 100: 54.5 -> 60.1. In 2D noise restored spread around each mode; on MNIST GD from N(0,I) already gives
+diverse samples, and per-step noise that the near-zero field at the data does not remove accumulates as pixel noise.
+
+**5(e) composition, `results/compose/eqm_c0+eqm_c1.png`:** two class-conditional EqM models (digit 0 only,
+digit 1 only, 20 epochs each), sampled with f_0 + f_1. Rows: model 0, model 1, composed. Each model alone gives
+clean 0s / 1s; the sum gives blobs and fragments. Expected: adding fields is a product of the two densities
+(AND), and "is a 0" AND "is a 1" has almost no support. A meaningful composition needs overlapping concepts
+(e.g. digit class x stroke thickness); we report the disjoint case as the negative control.
+
 ## Still to do
 - [x] uniform vs Gaussian sampler init on MNIST: Gaussian (FID 26 vs 194)
-- [ ] EqM / EqM-E MNIST headline (3 seeds), decay functions 5(c), composition 5(e)
-- [x] 5(d) noise 0.03 in 2D
-- [ ] evals: FID over epochs, FID vs NFE (+Nesterov, adaptive), OOD, cost; 5(d) on MNIST
-- GPU plan: `jobs/b_0_timing.txt` (1 epoch each) -> `jobs/b_1_train.txt` -> `jobs/b_2_eval.txt`
+- [x] EqM / EqM-E MNIST headline (3 seeds), decay functions 5(c), composition 5(e)
+- [x] 5(d) noise 0.03 in 2D and on MNIST
+- [x] evals: FID over epochs, FID vs NFE (+Nesterov, adaptive), OOD, cost
+- [ ] piecewise step-size check (`scripts/eqm_eta_sweep.py`, runs locally from final.pt)
+- [ ] write-up: EqM / EqM-E methods, 5(b)-(e)
+- [ ] for C: fid_vs_nfe needs a log y-axis (5-step FIDs of ~1480 flatten everything else)
