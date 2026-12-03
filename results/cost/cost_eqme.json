@@ -1,0 +1,11 @@
+{
+  "run": "cost_eqme",
+  "model": "eqme",
+  "device": "NVIDIA A100-SXM4-40GB",
+  "train_device": "NVIDIA A100-SXM4-40GB",
+  "sec_per_epoch": 86.44318434600063,
+  "sample_sec_per_1000": 29.500773441999627,
+  "steps": 100,
+  "nfe": 100.00000762939453,
+  "n_params": 3775233
+}
