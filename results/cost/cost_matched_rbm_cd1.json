@@ -1,0 +1,12 @@
+{
+  "run": "cost_matched_rbm_cd1",
+  "model": "rbm",
+  "device": "NVIDIA RTX 5000 Ada Generation",
+  "train_device": "NVIDIA RTX 5000 Ada Generation",
+  "sec_per_epoch": 1.3744631910230964,
+  "sample_sec_per_1000": 0.21839764690957963,
+  "steps": 1000,
+  "nfe": 1000.0,
+  "n_params": 525824,
+  "init": "uniform"
+}

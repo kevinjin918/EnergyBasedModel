@@ -45,11 +45,10 @@ small PR that everyone sees, because all results depend on it.
 - If a method leaves a 2D mode empty, suspect the sampler before the objective.
 
 ## Open questions (resolve and write up)
-- **True-energy Langevin check (Setup (i)).** `scripts/sanity_2d.py --true` currently gives heavy fraction 0.50
-  for eta ≤ 0.01 (chains never cross the ~32-nat barrier, so the result is just the basin split from symmetric
-  uniform init) and 1.00 for eta = 0.05 (discretization bias). Find a setting that recovers 0.8
-  (intermediate eta, much longer chains, annealing/tempering, init from N(0,I)?) and report what it took.
-  Owner: C, with A.
+- **True-energy Langevin check, resolved (C).** From uniform starts, the cold-only control gives
+  0.508 mean heavy fraction; six-temperature replica exchange gives 0.798 across seeds 0–2.
+  The old eta=0.05 result was nonfinite. Run `python scripts/sanity_2d.py --true` to reproduce
+  both controls and check mode weights and within-mode spread.
 - ~~EqM init~~ RESOLVED (B, Dec 2): EqM samples start from **N(0,I)** (`init: gauss` in configs/eqm*). It trains on
   Gaussian noise; uniform init gives FID ~190 vs 26 and gets worse with training. See notes/b_eqm.md.
 - U-Net is 3.8M params (width 64, mults 1-2-2, 1 ResBlock/level); the spec says ≈3M. Fine unless the TA objects.

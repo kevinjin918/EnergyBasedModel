@@ -228,3 +228,6 @@ runs/
 *.pt
 !assets/*.pt
 .DS_Store
+
+# Rebuilt by scripts/make_figures.py from committed results
+/figures/

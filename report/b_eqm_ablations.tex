@@ -109,12 +109,11 @@ matched step, the three decay functions give similar FID (21.5--26.1, one seed).
 \label{sec:abl-noise}
 
 \textbf{2D.} Noiseless gradient descent collapses each mode to a single point: within-mode standard deviation is
-0 against 0.125 for the data. Its heavy-mode fraction of 0.80 (EqM) and 0.78 (EqM-E) comes only from how the
+below 0.001 for seed 0, against 0.125 for the data. Its heavy-mode fraction of 0.80 (EqM) and 0.78 (EqM-E) comes only from how the
 uniform initial box splits between the two basins. Adding $\mathcal{N}(0,0.03^2)$ noise per step (200 steps,
 $\eta=0.05$) spreads the samples around each mode (implicit EqM: per-coordinate standard deviation 0.06--0.07,
 about half the data's). Implicit EqM keeps the correct split ($0.802,0.802,0.803$ over 3 seeds). EqM-E drifts to $0.90\pm0.01$
-($0.890,0.902,0.916$): its light-mode minimum is shallow and shifted toward the heavy mode, so noisy chains leak
-across the barrier and do not return (\texttt{figures/2d\_eqm\_noise.pdf}).
+($0.890,0.902,0.916$): the noisy endpoints favor the heavy basin (Figure~\ref{fig:2dnoise}). Endpoint frequencies do not resolve individual crossing histories.
 
 \textbf{MNIST.} The same noise hurts (seed 0): implicit EqM goes from $26.1$ to $40.4$ at 100 steps and
 from $34.0$ to $62.7$ at 200, and EqM-E from $54.5$ to $60.1$ at 100 steps. Nesterov goes from $22.4$ to $36.9$.
@@ -135,11 +134,4 @@ in 2D; on MNIST it would need to be annealed to zero.
 \end{figure}
 
 We trained two class-conditional EqM models, one on digit 0 and one on digit 1, and sampled from the sum of
-their fields (Figure~\ref{fig:b-compose}). Each model alone produces clean digits. For a conservative field,
-adding the fields corresponds to adding the energies, i.e.\ the product of the two densities, a logical
-\textsc{and} \citep{wang2025eqm}. ``Is a 0'' and ``is a 1'' have almost disjoint support, so the composed samples
-are blobs and fragments that overlay a ring and a stroke. We report this as the negative control: composition
-works only for concepts that can hold at the same time. A meaningful positive test would compose overlapping
-attributes, such as a digit class with stroke thickness, which needs labels MNIST does not provide; we did not
-run it. The summed field is also twice as large, so the effective step doubles, which by
-Section~\ref{sec:abl-decay} should be compensated by halving $\eta$.
+their fields (Figure~\ref{fig:b-compose}). Each model alone produces clean digits. If two fields are gradients of scalar energies, their sum is the gradient of the sum of those energies. Under a Boltzmann interpretation, the corresponding unnormalized densities multiply \citep{wang2025eqm}. Our implicit fields have no enforced scalar potential, so this interpretation motivates the test but does not establish its outcome. The composed samples contain rings and strokes with few clean digits. The disjoint labels make this a negative control. Overlapping attributes such as digit identity and stroke thickness would provide a positive test, with the step size tuned for the magnitude of the summed field.

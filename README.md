@@ -32,19 +32,50 @@ figures/           generated PDFs + LaTeX tables
 report/            ICLR-style report source
 ```
 
-## Reproducing every figure and table
-Every command writes to `runs/` (checkpoints) and `results/` (JSON). After all steps, run
-`python scripts/make_figures.py` to rebuild `figures/`.
+## Rebuild the report from a clean checkout
 
-**1. 2D sanity checks (CPU, minutes)**
+From the repository root, install the Python requirements and use a TeX distribution with
+`latexmk`, pdfLaTeX and BibTeX. The checked-in JSON, landscape data and sample grids rebuild
+the report without datasets, checkpoints or a GPU.
+
 ```bash
-python scripts/sanity_2d.py --true                                  # Langevin on the true energy
-for s in 0 1 2; do for m in 2d_cd 2d_eqm 2d_eqme; do
-  python train.py --config configs/$m.yaml --set seed=$s; done; done
-python scripts/sanity_2d.py --runs runs/2d_cd_s0 runs/2d_eqm_s0 runs/2d_eqme_s0     # figures/2d_sanity.pdf
-for s in 1 2; do python scripts/sanity_2d.py --runs runs/2d_cd_s$s runs/2d_eqm_s$s runs/2d_eqme_s$s --out figures/2d_sanity_s$s.pdf; done
-python scripts/sanity_2d.py --runs runs/2d_eqm_s0 runs/2d_eqme_s0 --noise 0.03 --out figures/2d_noise.pdf   # 5(d)
+python scripts/make_figures.py
+mkdir -p build/report
+latexmk -cd -pdf -interaction=nonstopmode -halt-on-error -outdir=../build/report report/main.tex
 ```
+
+Open `build/report/main.pdf`. The EqM tables in `report/b_eqm_ablations.tex` use the corresponding
+seed-level FID, OOD and cost files in `results/`. The headline plots aggregate seeds separately from
+the initialization, noise and decay ablations. The ROC panels average the per-seed true-positive
+rates on a common grid. Final-epoch RBM and CNN-CD quality metrics and the CD sweep enter the
+plots and tables when their evaluation files are available.
+
+## Reproduce the measurements
+
+**1. 2D checks (CPU).** Run training in a fresh checkout or point `EBM_RUNS` at an empty directory.
+The training script replaces an existing run with the same name. These commands keep training
+data fixed, vary the training seed and use the same sampling seed for the learned models.
+
+```bash
+export OMP_NUM_THREADS=1
+python scripts/sanity_2d.py --true
+for s in 0 1 2; do
+  for m in cd eqm eqme; do
+    python train.py --device cpu --config "configs/2d_${m}.yaml" --set "seed=$s"
+  done
+  root=${EBM_RUNS:-runs}
+  python scripts/sanity_2d.py --runs "$root/2d_cd_s$s" "$root/2d_eqm_s$s" "$root/2d_eqme_s$s" --out "figures/2d_sanity_s$s.pdf"
+  python scripts/sanity_2d.py --runs "$root/2d_eqm_s$s" "$root/2d_eqme_s$s" --noise 0.03 --out "figures/2d_noise_s$s.pdf"
+done
+python scripts/make_figures.py 2d
+```
+
+The true-energy check compares cold-only Langevin with six-temperature replica exchange from
+uniform starts. It records the cold heavy fraction, within-mode coordinate spreads, and the
+number of finite endpoints for the old large-step control in `results/2d/true_energy_langevin.json`.
+The learned-model evaluator exports each contour and 500 plotted points to `results/landscapes/`;
+the heavy fraction uses all 2,000 points. The report uses seed 0 for its figures and seeds 0–2
+for its table.
 
 **2. MNIST models (GPU).** Headline comparison uses 3 seeds.
 ```bash
@@ -61,7 +92,7 @@ python train.py --config configs/eqm_piecewise.yaml
 python scripts/eval_fid.py  --run runs/R                            # FID every 10 epochs + grids
 python scripts/eval_nfe.py  --run runs/R                            # FID vs NFE
 python scripts/eval_ood.py  --run runs/R                            # AUROC vs FashionMNIST / KMNIST
-python scripts/eval_cost.py --run runs/R                            # sec/epoch, sec per 1000 samples
+bash jobs/c_cost.sh                                                # four 1-epoch runs, one CUDA GPU
 python scripts/eval_fid.py  --run runs/cd_s0 --ckpts final --init buffer --steps 50 --tag buffer   # CD from replay buffer
 python scripts/eval_nfe.py  --run runs/eqm_s0 --noise 0.03 --tag noise                             # 5(d)
 ```
@@ -74,10 +105,24 @@ python scripts/run_cd_sweep.py --stage 40 --best <best1> <best2> --jobs 2 --gpus
 
 **5. Composition (5(e))**
 ```bash
-python train.py --config configs/eqm.yaml --set "classes=[0]" name=eqm_c0
-python train.py --config configs/eqm.yaml --set "classes=[1]" name=eqm_c1
+python train.py --config configs/eqm.yaml --set "classes=[0]" name=eqm_c0 epochs=20
+python train.py --config configs/eqm.yaml --set "classes=[1]" name=eqm_c1 epochs=20
 python scripts/compose_eqm.py --runs runs/eqm_c0 runs/eqm_c1
 ```
+
+For the complete EqM evaluation commands, see `jobs/b_2_eval.txt`. Reproduce the three implicit
+uniform-start controls and piecewise step-size ablation from their trained checkpoints with
+
+```bash
+for s in 0 1 2; do python scripts/eval_fid.py --run "runs/eqm_s$s" --init uniform --tag uniform; done
+python scripts/eqm_eta_sweep.py --run runs/eqm_piecewise_s0 --init gauss --etas 0.005,0.01,0.02,0.04
+```
+
+The matched timing table uses `results/cost/cost_matched_*.json`. Run `jobs/c_cost.sh` sequentially
+inside one GPU allocation. It measures one complete MNIST training epoch per model and the warmed
+sampling time for 1,000 images at the configured step count and initialization. Existing complete
+timing checkpoints can be reused to repeat sampling. The EqM-only A100 measurements in Kevin's
+comparison table are a separate experiment (`jobs/b_3_cost.txt`).
 
 **6. Figures and tables**
 ```bash

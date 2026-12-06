@@ -1,0 +1,12 @@
+{
+  "run": "cost_matched_eqme",
+  "model": "eqme",
+  "device": "NVIDIA RTX 5000 Ada Generation",
+  "train_device": "NVIDIA RTX 5000 Ada Generation",
+  "sec_per_epoch": 84.26924187899567,
+  "sample_sec_per_1000": 26.897305816877633,
+  "steps": 100,
+  "nfe": 100.00000762939453,
+  "n_params": 3775233,
+  "init": "gauss"
+}

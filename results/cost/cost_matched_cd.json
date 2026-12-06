@@ -1,0 +1,12 @@
+{
+  "run": "cost_matched_cd",
+  "model": "cd",
+  "device": "NVIDIA RTX 5000 Ada Generation",
+  "train_device": "NVIDIA RTX 5000 Ada Generation",
+  "sec_per_epoch": 62.28625545511022,
+  "sample_sec_per_1000": 3.428220238070935,
+  "steps": 200,
+  "nfe": 200.0,
+  "n_params": 1148353,
+  "init": "uniform"
+}
