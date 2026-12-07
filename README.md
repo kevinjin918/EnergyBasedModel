@@ -6,8 +6,10 @@ ECE 685D (Fall 2026), Project 2. We train four energy models on the same data be
 |---|---|---|---|
 | `rbm` | Gaussian–Bernoulli RBM (1024 visible / 512 hidden, σ=0.5) | CD-k (k ∈ {1,5}) | block Gibbs |
 | `cd` | 6-layer CNN energy (spectral norm) / 2D MLP | persistent CD, replay buffer, 60 Langevin steps | Langevin |
-| `eqm` | time-unconditional U-Net (implicit EqM) | EqM regression, f(x) = ∇E | gradient descent / Nesterov / adaptive |
+| `eqm` | time-unconditional U-Net (implicit EqM) | EqM regression on a vector field | gradient descent / Nesterov / adaptive |
 | `eqme` | same U-Net, E(x) = ⟨x, f(x)⟩ (explicit EqM-E) | EqM regression on ∇ₓE | same |
+
+[Download the course report](report/ECE685D_Project2.pdf).
 
 ## Setup
 ```bash
@@ -27,7 +29,7 @@ ebm/eval/          FID (own MNIST classifier), OOD AUROC
 train.py           one entry point for every model
 scripts/           eval_fid, eval_nfe, eval_ood, eval_cost, sanity_2d, run_cd_sweep, compose_eqm, make_figures
 configs/           one YAML per model / ablation
-results/           small JSON per run: the ONLY input to figures (committed)
+results/           committed metrics, sampled image grids and 2D landscapes
 figures/           generated PDFs + LaTeX tables
 report/            ICLR-style report source
 ```
@@ -44,11 +46,12 @@ mkdir -p build/report
 latexmk -cd -pdf -interaction=nonstopmode -halt-on-error -outdir=../build/report report/main.tex
 ```
 
-Open `build/report/main.pdf`. The EqM tables in `report/b_eqm_ablations.tex` use the corresponding
-seed-level FID, OOD and cost files in `results/`. The headline plots aggregate seeds separately from
-the initialization, noise and decay ablations. The ROC panels average the per-seed true-positive
-rates on a common grid. Final-epoch RBM and CNN-CD quality metrics and the CD sweep enter the
-plots and tables when their evaluation files are available.
+Open `build/report/main.pdf`. The report uses the ICLR 2024 style supplied in the course template archive.
+All numeric tables are generated from the recorded measurements. The headline plots group the three training
+seeds separately from the sampler and decay ablations. The ROC plots average true-positive rates on a common
+false-positive-rate grid. The 2D summary uses the CPU replication paired with its plotted points.
+An independent GPU run of the same CD configurations is preserved in `results/2d_gpu/` and gives the same
+mean heavy-mode fraction to three decimal places.
 
 ## Reproduce the measurements
 
@@ -100,7 +103,7 @@ python scripts/eval_nfe.py  --run runs/eqm_s0 --noise 0.03 --tag noise          
 **4. CD mini-sweep (Step 3(b)), unattended**
 ```bash
 python scripts/run_cd_sweep.py --stage 10 --jobs 4 --gpus 0
-python scripts/run_cd_sweep.py --stage 40 --best <best1> <best2> --jobs 2 --gpus 0
+python scripts/run_cd_sweep.py --stage 40 --best sweep_lr3e-4 sweep_nosn --jobs 2 --gpus 0
 ```
 
 **5. Composition (5(e))**
@@ -121,8 +124,7 @@ python scripts/eqm_eta_sweep.py --run runs/eqm_piecewise_s0 --init gauss --etas 
 The matched timing table uses `results/cost/cost_matched_*.json`. Run `jobs/c_cost.sh` sequentially
 inside one GPU allocation. It measures one complete MNIST training epoch per model and the warmed
 sampling time for 1,000 images at the configured step count and initialization. Existing complete
-timing checkpoints can be reused to repeat sampling. The EqM-only A100 measurements in Kevin's
-comparison table are a separate experiment (`jobs/b_3_cost.txt`).
+timing checkpoints can be reused to repeat sampling. The separately recorded A100 timings are also preserved in `results/cost/`.
 
 **6. Figures and tables**
 ```bash
@@ -139,6 +141,7 @@ python scripts/make_figures.py
 | FID vs NFE | step 3 + 6 | `figures/fid_vs_nfe.pdf` |
 | OOD ROC curves, AUROC table | step 3 + 6 | `figures/ood_roc.pdf`, `tables/ood_auroc.tex` |
 | Cost table | step 3 + 6 | `figures/tables/cost.tex` |
+| Implicit/explicit and decay tables | step 3 + 6 | `figures/tables/eqm_budgets.tex`, `figures/tables/eqm_decay.tex` |
 | Composition grid (5e) | step 5 | `results/compose/*.png` |
 
 Team rules and data formats are in [CLAUDE.md](CLAUDE.md).

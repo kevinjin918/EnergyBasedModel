@@ -10,18 +10,20 @@
 \setcounter{topnumber}{4}
 \setcounter{totalnumber}{5}
 \iclrfinalcopy
-\title{Training energy-based models\\from contrastive divergence to equilibrium matching}
+\title{How many steps does an energy model need?\\Contrastive divergence and equilibrium matching on MNIST}
 \author{Harish, Kevin Jin \& Ben Tang\\Duke University, ECE 685D}
+\hypersetup{pdftitle={How many steps does an energy model need?},pdfauthor={Harish, Kevin Jin, and Ben Tang},pdfsubject={ECE 685D Fall 2026, Project 2}}
 \begin{document}
 \maketitle
-\lhead{ECE 685D, Fall 2026 \hfill Project 2 working draft}
+\lhead{ECE 685D, Fall 2026 \hfill Project 2}
 \begin{abstract}
-On a Gaussian mixture with known 80:20 weights, a short Langevin chain visits both modes but assigns them nearly equal mass even with the exact energy. Replica exchange recovers the heavy-mode fraction to within one percentage point across three seeds. Implicit equilibrium matching (EqM) also recovers the split, although deterministic descent concentrates the samples near two points. On MNIST, at 100 descent steps, final-epoch classifier-feature FID is $23.2\pm2.0$ for implicit EqM and $60.4\pm4.4$ for its explicit-energy counterpart. The difference narrows at 50 steps. The mixture and OOD experiments show that a model can recover one property of the data while missing another.
+Learning to rank images by energy and generating images from noise place different demands on an energy model. We compare contrastive divergence (CD) and equilibrium matching (EqM) on MNIST, holding the evaluation set and feature extractor fixed while varying the sampling budget. At 100 updates, implicit EqM achieves a classifier-feature Fréchet distance of $23.2\pm2.0$, compared with $346.8\pm8.8$ for a CD-trained convolutional energy. At 1,000 updates the same CD checkpoints reach $23.1\pm2.7$. The convolutional energy also gives the strongest out-of-distribution ranking on KMNIST (AUROC 0.995). A two-mode experiment with known probabilities exposes a complementary failure: deterministic EqM recovers the mode proportions while concentrating almost all of each mode's mass at one point. Across these experiments, the choice of training objective changes how much sampling work is needed and which properties of the data survive generation.
 \end{abstract}
 
 \section{Introduction}
-An energy model assigns a scalar to an image, yet two images' relative energies alone tell us little about the time a sampler needs to travel between them. Contrastive divergence (CD) relies on that travel twice, to estimate a training gradient and to generate samples. EqM replaces both uses of a chain with a denoising target and a deterministic update. We use a mixture with known probabilities to diagnose sampling errors, then measure digit quality, compute and out-of-distribution (OOD) ranking separately on images.
+An energy function can assign a lower value to a handwritten digit than to an unfamiliar image. Generating a digit from noise poses a second problem: the sampler must find the region occupied by digits within its allotted steps. The two tasks use the same model, yet success on one gives little information about the other.
 
+Contrastive divergence uses a Markov chain to train an energy, then runs a chain again to sample it. Equilibrium matching instead trains a field from pairs of clean and corrupted examples, then follows that field from noise. We compare these approaches in two settings. A Gaussian mixture exposes errors in relative mode weights and within-mode spread. MNIST lets us vary the sampling budget on a fixed checkpoint and test its OOD scores independently. We compare a restricted Boltzmann machine (RBM) and a convolutional energy trained with CD, and implicit and explicit EqM models that share a U-Net.
 \section{Background and literature review}
 \paragraph{Estimating the negative phase.}
 For $p_\theta(x)=e^{-E_\theta(x)}/Z_\theta$, differentiating the log normalizer gives
@@ -41,13 +43,13 @@ An unconstrained vector output can point toward data even when its line integral
 \subsection{Data, architectures and contrastive divergence}
 The diagnostic uses 20,000 draws from two isotropic Gaussians centered at $(-1,0)$ and $(1,0)$, with standard deviation 0.125 and weights 0.8 and 0.2. Each model uses the same fixed training set and a three-layer SiLU MLP of hidden width 128. The output is scalar for CD and two-dimensional for the EqM backbone. For images, MNIST is padded to $32\times32$. Training maps each byte $v$ to $2(v+u)/256-1$, with $u\sim U[0,1)$. Test preprocessing uses $u=0.5$ for reproducible scores, including on FashionMNIST and KMNIST.
 
-The Gaussian--Bernoulli RBM uses 1,024 visible units, 512 hidden units and visible standard deviation 0.5. It contrasts data free energy with the free energy after one or five Gibbs sweeps. Its sample grids use the clipped conditional visible mean on the final sweep. The deep image energy uses six SiLU convolutional layers and a scalar head with spectral normalization. Per minibatch, 60 Langevin steps update chains from a 10,000-entry buffer with a 5\% random restart rate. The default image update clips the energy gradient per pixel at 0.01, uses step size 10 and adds Gaussian noise of standard deviation 0.005 before clamping. Training detaches the negatives and adds $0.1$ times the sum of the positive and negative mean squared energies. For the 2D CD model the default Langevin step is 0.01, the noise scale is 0.1414, and the coordinates are unconstrained.
+The Gaussian--Bernoulli RBM uses 1,024 visible units, 512 hidden units and visible standard deviation 0.5. Its free energy is $F(v)=\|v-c\|^2/(2\sigma^2)-\sum_j\mathrm{softplus}(b_j+v^\top W_{:j}/\sigma^2)$. It contrasts data free energy with the free energy after one or five Gibbs sweeps. Its sample grids use the clipped conditional visible mean on the final sweep. The deep image energy uses six SiLU convolutional layers and a scalar head with spectral normalization. Per minibatch, 60 Langevin steps update chains from a 10,000-entry buffer with a 5\% random restart rate. The default image update clips the energy gradient per pixel at 0.01, uses step size 10 and adds Gaussian noise of standard deviation 0.005 before clamping. Training detaches the negatives and adds $0.1$ times the sum of the positive and negative mean squared energies. Image models train for 40 epochs with Adam and cosine decay from $10^{-4}$. The CNN uses $\beta_1=0$ and clips the parameter gradient norm at 1. In 2D we train for 200 epochs from $10^{-3}$. For the 2D CD model the default Langevin step is 0.01, the noise scale is 0.1414, and the coordinates are unconstrained.
 
 \subsection{Equilibrium matching}
 \input{b_eqm_methods}
 
 \subsection{Evaluation}
-The frozen MNIST classifier attains 99.54\% test accuracy. We compute Fréchet distance between its 128-dimensional penultimate features on 2,000 generated images and 5,000 fixed MNIST test images. Absolute values depend on this feature space and support comparisons within this study only. We evaluate checkpoints every ten epochs and use epoch 40 for the headline. We report the mean and population standard deviation over training seeds 0--2 where available. A Gibbs sweep, a Langevin energy-gradient call and an EqM field call each count as one NFE per sample. These operations have different costs, which motivates a separate wall-clock measurement. OOD AUROC uses 5,000 test images per distribution, with OOD as the positive class.
+The frozen MNIST classifier attains 99.54\% test accuracy. We compute Fréchet distance between its 128-dimensional penultimate features on 2,000 generated images and 5,000 fixed MNIST test images. These FIDs use digit features. Their absolute values cannot be compared with published Inception FIDs. We evaluate checkpoints every ten epochs and use epoch 40 for the headline. We report the mean and population standard deviation over training seeds 0--2 where available. A Gibbs sweep, a Langevin energy-gradient call and an EqM field call each count as one NFE per sample. These operations have different costs, which motivates a separate wall-clock measurement. OOD AUROC uses 5,000 test images per distribution, with OOD as the positive class.
 
 \section{Experiments}
 \subsection{Can a sampler recover known mode weights?}
@@ -74,12 +76,21 @@ Across seeds, the implicit field norms at the heavy and light centers are 0.153-
 \caption{Final-epoch FID at the default sampling budget.}
 \input{../figures/tables/headline_fid.tex}
 \end{table}
-At 20 field evaluations explicit EqM has the lower mean FID. At 100 the ordering reverses, and by 200 the explicit model has degraded further (Figure~\ref{fig:compute}). Training duration matters as well. From epochs 10 to 20, explicit EqM rises from 142.1 to 157.0 mean FID before reaching 60.4 at epoch 40. Final samples and the decay ablations appear in Figure~\ref{fig:b-grids}.
+At the default budgets, final-epoch FID ranges from 23.2 for implicit EqM to 643.7 for the CD-1 RBM. The ordering depends on the budget (Figure~\ref{fig:compute}). CNN-CD improves from $346.8\pm8.8$ at 100 steps to $23.1\pm2.7$ at 1,000. Implicit EqM reaches $23.2\pm2.0$ at 100. Over training, CNN-CD improves from 691.5 at epoch 10 to 242.3 at epoch 40 with its default 200 steps. EqM-E worsens from 142.1 to 157.0 over the first two checkpoints, then recovers to 60.4. Selecting the best intermediate checkpoint would obscure that trajectory.
 
-% Harish's files enter this section as results arrive.
-\IfFileExists{../figures/cd_grids.pdf}{\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{cd_grids.pdf}\caption{Final-checkpoint CD samples, seed 0. Panel labels identify the training and initialization settings.}\end{figure}}{}
-\IfFileExists{../figures/tables/cd_sweep_stage10.tex}{\begin{table}[htbp]\centering\small\caption{Ten-epoch CD sweep. Each FID uses 500 generations.}\input{../figures/tables/cd_sweep_stage10.tex}\end{table}}{}
-\IfFileExists{../figures/tables/cd_sweep_stage40.tex}{\begin{table}[htbp]\centering\small\caption{Forty-epoch follow-up on the selected CD variants.}\input{../figures/tables/cd_sweep_stage40.tex}\end{table}}{}
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{cd_grids.pdf}
+\caption{Samples from the final CD checkpoints, seed 0. The two RBMs use the same 1,000-sweep generation budget. For the CNN, replay initialization gives recognizable digits after 50 updates. Each displayed FID uses 2,000 generated images.}\label{fig:cdgrids}
+\end{figure}
+\paragraph{Where the chain starts.} Holding the CNN checkpoint, seed and budget fixed, 50 Langevin steps from uniform noise give FID 464.9, compared with 30.2 from the replay buffer. The buffer contains chains refined during training. The latter score measures refinement of those saved states and depends on access to the buffer at inference.
+
+\paragraph{RBM versus deep energy.} In the paired seed-0 comparison, increasing the training chain from CD-1 to CD-5 lowers FID from 653.5 to 614.0. Several CD-5 samples have clearer outlines, although both RBM grids remain blurry (Figure~\ref{fig:cdgrids}). Five Gibbs updates let the negatives move farther from the data before the parameter update. Increasing the \emph{generation} budget alone gives little improvement for the CD-1 RBM: its mean FID is 628.1 at 50 sweeps and 643.7 at 1,000. The CNN both represents more complex spatial structure and uses a different negative sampler. The experiment measures their joint benefit.
+
+\subsection{Sensitivity to the CD training recipe}
+\begin{table}[htbp]\centering\small
+\caption{CNN-CD mini-sweep, seed 0. Each row changes one setting, uses 200 Langevin steps from noise and scores 500 generated images. Lower FID is better.}\label{tab:cd_sweep}
+\input{../figures/tables/cd_sweep_stage10.tex}
+\end{table}
+All seven configurations finished with finite FID. At ten epochs the scores nevertheless span 353.8 to 1,491.0 (Table~\ref{tab:cd_sweep}). Raising the learning rate from $10^{-4}$ to $3\times10^{-4}$ ranked first, followed by removing spectral normalization. The smallest Langevin step produced the worst samples by FID. The top two variants were selected for a separate 40-epoch run. The ten-epoch results alone cannot establish whether their ranking persists.
 
 \subsection{OOD ranking and wall-clock cost}
 \begin{figure}[htbp]\centering
@@ -90,7 +101,7 @@ At 20 field evaluations explicit EqM has the lower mean FID. At 100 the ordering
 \caption{AUROC for MNIST against each OOD dataset. Higher is better.}
 \input{../figures/tables/ood_auroc.tex}
 \end{table}
-FashionMNIST is nearly separable under both EqM scores. On KMNIST, the field norm reaches 0.980 AUROC and the explicit energy reaches 0.904. Scoring a held-out image requires no generation chain. This helps explain how an energy can rank unfamiliar inputs well despite sensitivity to the generation budget.
+CNN-CD yields the highest mean AUROC on both pairs, 0.9998 against FashionMNIST and 0.9952 against KMNIST. The CD-1 RBM also ranks KMNIST well (0.9831), close to implicit EqM (0.9804), despite its much worse sample FID. Conversely, imposing a scalar potential on EqM gives a direct energy score but lowers KMNIST AUROC to 0.9036. Each comparison uses a single score on held-out images, independent of the generation chain.
 \begin{table}[htbp]\centering\small
 \caption{Training seconds for one full epoch and sampling seconds per 1,000 images at each model's default budget.}
 \input{../figures/tables/cost.tex}
@@ -98,18 +109,16 @@ FashionMNIST is nearly separable under both EqM scores. On KMNIST, the field nor
 
 On one RTX 5000 Ada, an epoch took 1.37 seconds for the RBM, 19.12 for implicit EqM, 62.29 for CNN-CD and 84.27 for EqM-E. A thousand RBM Gibbs sweeps per image took 0.22 seconds per 1,000 outputs, while 100 implicit field evaluations per image took 11.99 seconds. Thus equal NFE can represent very different wall-clock budgets. These one-epoch runs measure cost only.
 
-\section{Ablations and discussion}
+\section{Equilibrium-matching ablations}
 \input{b_eqm_ablations}
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{2d_noise.pdf}
 \caption{Seed 0. Within each pair the same initial points undergo 200 steps, first with deterministic updates, then with independent noise of standard deviation 0.03 per step. Added noise increases spread and shifts the explicit model's basin occupancy.}\label{fig:2dnoise}
 \end{figure}
-\subsection{What can we conclude at matched compute?}
-The best measured implicit-EqM result uses 100 Nesterov evaluations. More evaluations can reduce sample quality, particularly for EqM-E, so extrapolation to an unlimited budget is unwarranted. The MNIST CD and RBM quality runs and CD tuning sweep are pending in this draft. Their absence leaves the cross-family ranking open. A reason to retain likelihood-based training is an application that requires relative log densities under one explicit distribution, provided sampling can be validated. For separated modes, our 2D diagnostic suggests testing a tempered replay chain against the baseline at equal wall-clock time.
+\section{Discussion}
+For generation from fresh noise, implicit EqM gives lower FID than CNN-CD at every shared budget from 10 through 200 evaluations. The initialization contributes: even from uniform noise at 100 steps, implicit EqM gives $184.6\pm9.2$ versus $346.8\pm8.8$ for CNN-CD, a smaller advantage than with Gaussian starts. At the largest tested CD budget, 1,000 steps, CNN-CD catches ordinary 100-step EqM within the observed seed variation. There is no empirical basis here for declaring an infinite-budget winner. Equal step counts also mask differences in work per step. On our matched GPU the deep CNN costs about 45 times as much per epoch as the RBM, and the two models use different operations per sampling update.
 
-\section{Conclusion}
-A model can visit both modes with incorrect frequencies, or match their frequencies while losing their spread. On MNIST, implicit EqM gave the better 100-step generator and the stronger of the two EqM scores on KMNIST. The measurements support choosing the sampler and its budget alongside the energy parameterization.
-
+For a fixed generation budget on MNIST, we would deploy implicit EqM with Nesterov updates. For OOD ranking on these two test sets we would choose the convolutional CD energy. Its scalar output also allows relative likelihood comparisons under the model, and saved replay states make short-run refinement practical. For disconnected modes, a next experiment is to add temperature exchanges to the learned CD replay chains. Comparing occupancy and FID at equal wall-clock cost would test whether the mixing gains on the analytic mixture transfer to a learned energy.
 \bibliography{refs}
 \bibliographystyle{iclr2024_conference}
 \end{document}

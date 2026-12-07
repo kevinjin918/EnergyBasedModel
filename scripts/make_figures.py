@@ -150,13 +150,13 @@ def fig_epochs():
         ep = sorted(by)
         ax.errorbar(ep, [np.mean(by[e]) for e in ep], yerr=[np.std(by[e]) for e in ep], marker="o", ms=3,
                     capsize=2, label=METHODS[g])
-        rows.append([METHODS[g], len(runs), ms([r["points"][-1]["fid"] for r in runs])])
+        rows.append([METHODS[g], runs[0]["steps"], len(runs), ms([r["points"][-1]["fid"] for r in runs])])
     ax.set_xlabel("epoch")
     ax.set_ylabel("FID")
     ax.set_yscale("log")
     ax.legend(fontsize=7)
     save(fig, "fid_over_epochs")
-    write_table("headline_fid", ["Model", "Seeds", "Final-epoch FID"], rows)
+    write_table("headline_fid", ["Model", "Steps", "Seeds", "Final-epoch FID"], rows)
 
 
 def fig_ood():
@@ -208,6 +208,36 @@ def fig_cd_grids():
         save(fig, "cd_grids")
 
 
+def tab_eqm():
+    groups = headline("fid_nfe")
+    if not {"eqm", "eqme"}.issubset(groups):
+        return
+    models = ("eqm", "eqme")
+    points = {}
+    for model in models:
+        by_setting = defaultdict(list)
+        for run in groups[model]:
+            for point in run["points"]:
+                by_setting[point["sampler"], point["steps"]].append(point["fid"])
+        points[model] = by_setting
+    labels = {"gd": "Descent", "nesterov": "Nesterov", "adaptive": "Adaptive (cap)"}
+    rows = [[labels[sampler], steps, *[ms(points[m][sampler, steps], 1) for m in models]]
+            for sampler, steps in points["eqm"]]
+    write_table("eqm_budgets", ["Sampler", "Steps", "EqM", "EqM-E"], rows)
+
+    rows = []
+    for decay, step, stem in (("Truncated", .02, "eqm_s0"), ("Linear", .02, "eqm_linear_s0"),
+                              ("Piecewise", .02, "eqm_piecewise_s0"),
+                              ("Piecewise", .02, "eqm_piecewise_s0__eta0.02"),
+                              ("Piecewise", .005, "eqm_piecewise_s0__eta0.005")):
+        path = RESULTS / "fid_nfe" / f"{stem}.json"
+        if path.exists():
+            record = load_json(path)
+            fids = {p["steps"]: p["fid"] for p in record["points"] if p["sampler"] == "gd"}
+            rows.append([decay, step, *[f"{fids[n]:.1f}" for n in (50, 100, 200)]])
+    write_table("eqm_decay", ["Decay", "Step size", "50 steps", "100 steps", "200 steps"], rows)
+
+
 def tab_sweep():
     for stage in (10, 40):
         p = RESULTS / "cd_sweep" / f"stage{stage}.json"
@@ -255,7 +285,7 @@ def tab_2d():
     write_table("heavy_mode", ["Model", "Step noise", "Seeds", "Heavy-mode fraction"], rows)
 
 
-ALL = {"grids": fig_cd_grids, "nfe": fig_nfe, "epochs": fig_epochs, "ood": fig_ood, "sweep": tab_sweep, "cost": tab_cost, "2d": tab_2d}
+ALL = {"eqm": tab_eqm, "grids": fig_cd_grids, "nfe": fig_nfe, "epochs": fig_epochs, "ood": fig_ood, "sweep": tab_sweep, "cost": tab_cost, "2d": tab_2d}
 
 if __name__ == "__main__":
     for k in sys.argv[1:] or ALL:

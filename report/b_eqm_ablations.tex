@@ -1,130 +1,31 @@
-% Owner: B (Kevin). Ablations 5(b)-(e). Included from main.tex with \input{b_eqm_ablations}
-% inside "Ablations and discussion". Every number is in results/; notes/b_eqm.md maps numbers to files.
-
-\subsection{(b) Implicit vs.\ explicit EqM}
-\label{sec:abl-implicit-explicit}
-
-\begin{table}[t]
-\centering
-\caption{Implicit EqM vs.\ explicit EqM-E on MNIST (final epoch, mean $\pm$ std over 3 seeds, 2000 samples,
-$\mathcal{N}(0,I)$ init). Cost is measured with each model alone on one A100-SXM4-40GB. Bold: better model per row.}
-\label{tab:b-implicit-explicit}
-\small
-\begin{tabular}{lcc}
-\toprule
- & EqM (implicit) & EqM-E (explicit) \\
-\midrule
-FID, GD 10 steps & $\mathbf{231.1\pm1.7}$ & $248.2\pm1.0$ \\
-FID, GD 20 steps & $29.5\pm0.9$ & $\mathbf{27.4\pm1.1}$ \\
-FID, GD 50 steps & $\mathbf{24.6\pm1.3}$ & $27.0\pm1.1$ \\
-FID, GD 100 steps (headline) & $\mathbf{23.2\pm2.0}$ & $60.4\pm4.4$ \\
-FID, GD 200 steps & $\mathbf{26.6\pm5.2}$ & $182.7\pm19.8$ \\
-FID, Nesterov 100 steps & $\mathbf{20.1\pm1.7}$ & $33.1\pm1.9$ \\
-FID, adaptive ($\tau{=}0.02$, cap 200) & $\mathbf{26.6\pm5.2}$ (NFE 197) & $182.7\pm19.8$ (NFE 199) \\
-\midrule
-OOD AUROC, MNIST vs.\ FashionMNIST & $\mathbf{1.000\pm0.000}$ ($\|f_\theta\|$) & $0.990\pm0.000$ ($E_\theta$) \\
-OOD AUROC, MNIST vs.\ KMNIST & $\mathbf{0.980\pm0.003}$ ($\|f_\theta\|$) & $0.904\pm0.004$ ($E_\theta$) \\
-\midrule
-Training time (s / epoch) & $\mathbf{14.5}$ & $86.4$ ($6.0\times$) \\
-Sampling time (s / 1000 images, 100 steps) & $\mathbf{13.5}$ & $29.5$ ($2.2\times$) \\
-\bottomrule
-\end{tabular}
+\subsection{What changes when the field must be an energy gradient?}
+\begin{table}[htbp]\centering\small
+\caption{Final-checkpoint MNIST FID by sampler, averaged over three seeds. The adaptive rule used 197 evaluations per image for EqM and 199 for EqM-E on average.}\label{tab:b-implicit-explicit}
+\input{../figures/tables/eqm_budgets.tex}
 \end{table}
-
+Both parameterizations form recognizable digits within 50 descent steps (Table~\ref{tab:b-implicit-explicit}). Explicit EqM has the lower mean FID at 20 steps, but continuing from 50 to 200 raises its FID from 27.0 to 182.7. Its 100-step grid contains many narrow strokes (Figure~\ref{fig:b-grids}). Implicit EqM stays between 23.2 and 26.7 across the same budgets. Adaptive stopping saves only one to three evaluations on average. Nesterov gives the lowest measured implicit-EqM FID, $20.1\pm1.7$ at 100 evaluations. We would choose implicit EqM for these digits given its lower training cost, stronger KMNIST ranking and wider range of effective sampling budgets. An application requiring a scalar energy has a reason to retain EqM-E.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.32\linewidth]{grids/eqm_s0_e040.png}\hfill
 \includegraphics[width=0.32\linewidth]{grids/eqme_s0_e040.png}\hfill
 \includegraphics[width=0.32\linewidth]{grids/eqm_piecewise_s0_e040.png}
 \caption{Final-epoch samples, seed 0, 100 GD steps with $\eta=0.02$ from the same $\mathcal{N}(0,I)$ draws.
-Left: implicit EqM (FID 26.1). Middle: explicit EqM-E (FID 54.5); thin strokes and too many 1s.
-Right: EqM with the piecewise decay function (FID 181.3); the step is effectively four times too large for this
-model (Section~\ref{sec:abl-decay}).}
+Left: implicit EqM (FID 26.1). Middle: explicit EqM-E (FID 54.5); many thin vertical strokes.
+Right: EqM with the piecewise decay function (FID 181.3); the effect of reducing its step size appears in Table~\ref{tab:b-decay}.}
 \label{fig:b-grids}
 \end{figure}
 
-Table~\ref{tab:b-implicit-explicit} compares the two forms. \textbf{Quality per step budget.} Both need about 20
-steps: at 5 steps every model scores FID $\approx1480$ (samples are still noise) and at 10 steps $\approx230$--$250$.
-Between 20 and 50 steps the two are within 2--3 FID of each other, and EqM-E is slightly better at 20.
-\textbf{Sensitivity to the number of steps} is where they differ. Implicit EqM is flat from 50 to 200 steps,
-because its field is regressed to zero at the data (Eq.~\ref{eq:eqm} with $c(1)=0$) and extra steps barely move
-a sample that has arrived. EqM-E gets \emph{worse} with more steps: $27.0$ at 50, $60.4$ at 100 and $182.7$
-at 200, with the grid at 100 steps dominated by thin strokes and 1s (Figure~\ref{fig:b-grids}). Descent on
-$E_\theta$ goes to the minima of $E_\theta$, and these need not coincide with the data: the samples keep
-sliding to lower energy past the digits. The 2D model shows the same defect at small scale: its light-mode
-minimum sits $0.15$ toward the heavy mode, more than the mode's standard deviation (Section~\ref{sec:abl-noise}).
-Adaptive stopping does not help either model at $\tau=0.02$: $\|g_\theta\|/\sqrt{d}$ at the samples stays above
-$\tau$, so it almost always uses the full 200 steps. Nesterov is the best sampler for implicit EqM
-($20.1\pm1.7$ at 100 NFE).
-\textbf{OOD.} The field norm of implicit EqM, i.e.\ the distance from stationarity, separates MNIST from KMNIST
-far better than the EqM-E energy ($0.980$ vs.\ $0.904$); both are near-perfect on FashionMNIST.
-\textbf{Cost.} EqM-E's double backpropagation makes training $6.0\times$ slower per epoch, more than the
-$1.5$--$2\times$ the specification anticipates, and every sampling step costs a forward and a backward pass
-($2.2\times$ per 1000 images).
-
-\textbf{Which one would we ship?} Implicit EqM. It matches or beats EqM-E at every budget of 50 steps or more,
-does not need early stopping, is the better OOD detector, and is $6\times$ cheaper to train and $2\times$ cheaper
-to sample. The conservative constraint of EqM-E buys a scalar energy, which is useful for plotting the landscape
-and for composing models by adding energies, and it makes the field less sensitive to where sampling starts
-(Methods, sampler initialization). On MNIST it does not buy sample quality: forcing the field to be a gradient
-appears to cost accuracy near the data, the one place where the field must be exact.
-
-\subsection{(c) Decay functions}
-\label{sec:abl-decay}
-
-\begin{table}[t]
-\centering
-\caption{Decay functions $c(\gamma)$ on MNIST (seed 0, final epoch, FID). The default step $\eta=0.02$ assumes
-$c(0)=1$; piecewise has $c(0)=4$ and needs $\eta=0.005$. Rows with $\eta\neq0.02$ and the 400-step column come
-from \texttt{scripts/eqm\_eta\_sweep.py} run on an Apple GPU; at $\eta=0.02$ it reproduces the A100 values to within
-2 FID for both EqM and piecewise.}
-\label{tab:b-decay}
-\small
-\begin{tabular}{llcccc}
-\toprule
-$c(\gamma)$ & $\eta$ & 50 steps & 100 steps & 200 steps & 400 steps \\
-\midrule
-truncated, $c(0)=1$ (default) & 0.02 & 26.3 & 26.1 & 34.0 & -- \\
-linear, $c(0)=1$ & 0.02 & 31.2 & 25.5 & 26.7 & -- \\
-piecewise, $c(0)=4$ & 0.02 & 169.5 & 181.3 & 224.7 & 345.5 \\
-piecewise, $c(0)=4$ & 0.01 & 49.6 & 47.8 & 54.1 & 81.9 \\
-piecewise, $c(0)=4$ & 0.005 & 28.4 & \textbf{22.5} & \textbf{21.5} & 25.9 \\
-\bottomrule
-\end{tabular}
+\subsection{Decay and initialization}
+\begin{table}[htbp]\centering\small
+\caption{Effect of decay and descent step size on MNIST FID, seed 0. The first three rows use the headline evaluation on the A100. The last two re-evaluate the same piecewise checkpoint on an Apple GPU.}\label{tab:b-decay}
+\input{../figures/tables/eqm_decay.tex}
 \end{table}
+With the default step size, truncated decay reaches FID 29.9 after 20 steps. Linear decay takes longer, reaching a comparable score by 100 steps. Piecewise decay appears substantially worse at the default step. Its target is four times as large at the noise endpoint. In a separate evaluation of the same weights, reducing the step from 0.02 to 0.005 lowered the 100-step FID from 179.8 to 22.4. The choice of step size can therefore change the conclusion of this single-seed decay comparison.
 
-At the paper's step size, linear matches truncated at 100 steps ($25.5$ vs.\ $26.1$) but needs more steps to get
-there: at 20 steps it scores $186.6$ against $29.9$. The reason is that $c$ is below 1 for every
-$\gamma\in(0,0.8]$, so its field is weaker in the middle of the path and each step moves less. Piecewise looks
-broken at the default step: FID stays between 168 and 225 from 20 to 200 steps and reaches 345 at 400, although
-its grid shows recognizable, broken-stroked digits (Figure~\ref{fig:b-grids}). The cause is the field's scale,
-not the model. With $c(0)=4$ the field near the noise is four times larger, so $\eta=0.02$ is effectively a
-$0.08$ step. With $\eta=0.005$, so that $\eta\,c(0)=0.02$ as for the other two, piecewise reaches
-\textbf{22.5 at 100 steps}, the best single-seed number of the three decay functions
-(Table~\ref{tab:b-decay}); a step of $0.04$ makes it far worse (FID $>740$). \emph{Take-away: the decay function
-changes the field's magnitude, and the sampler's step must be rescaled with it ($\eta\propto1/c(0)$); at a
-matched step, the three decay functions give similar FID (21.5--26.1, one seed).}
+Changing only the starting distribution also changes performance. At 100 steps from uniform noise, implicit EqM reached $184.6\pm9.2$ over three seeds, compared with $23.2\pm2.0$ from Gaussian noise. For explicit EqM the seed-0 scores were 64.2 and 54.5, respectively. The Gaussian start matches the noise distribution seen at the $\gamma=0$ training endpoint.
 
-\subsection{(d) Sampling with noise}
-\label{sec:abl-noise}
-
-\textbf{2D.} Noiseless gradient descent collapses each mode to a single point: within-mode standard deviation is
-below 0.001 for seed 0, against 0.125 for the data. Its heavy-mode fraction of 0.80 (EqM) and 0.78 (EqM-E) comes only from how the
-uniform initial box splits between the two basins. Adding $\mathcal{N}(0,0.03^2)$ noise per step (200 steps,
-$\eta=0.05$) spreads the samples around each mode (implicit EqM: per-coordinate standard deviation 0.06--0.07,
-about half the data's). Implicit EqM keeps the correct split ($0.802,0.802,0.803$ over 3 seeds). EqM-E drifts to $0.90\pm0.01$
-($0.890,0.902,0.916$): the noisy endpoints favor the heavy basin (Figure~\ref{fig:2dnoise}). Endpoint frequencies do not resolve individual crossing histories.
-
-\textbf{MNIST.} The same noise hurts (seed 0): implicit EqM goes from $26.1$ to $40.4$ at 100 steps and
-from $34.0$ to $62.7$ at 200, and EqM-E from $54.5$ to $60.1$ at 100 steps. Nesterov goes from $22.4$ to $36.9$.
-In 1024 dimensions, descent from $\mathcal{N}(0,I)$ already produces diverse samples, so there is no collapse
-for the noise to fix. Near the data, where the field is close to zero, nothing removes the injected noise, and
-it accumulates as pixel noise that FID penalizes. Noise is useful when deterministic descent collapses modes, as
-in 2D; on MNIST it would need to be annealed to zero.
-
-\subsection{(e) Composition}
-\label{sec:abl-compose}
-
+\subsection{Noise and field composition}
+Adding independent Gaussian noise of standard deviation 0.03 per update restores some within-mode spread in 2D (Figure~\ref{fig:2dnoise}). Implicit EqM retains a heavy-mode fraction of 0.802, while EqM-E shifts from 0.784 to 0.903. On MNIST, the same noise worsens seed-0 FID at 100 steps from 26.1 to 40.4 for implicit EqM and from 54.5 to 60.1 for EqM-E.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{compose/eqm_c0+eqm_c1.png}
@@ -133,5 +34,4 @@ in 2D; on MNIST it would need to be annealed to zero.
 \label{fig:b-compose}
 \end{figure}
 
-We trained two class-conditional EqM models, one on digit 0 and one on digit 1, and sampled from the sum of
-their fields (Figure~\ref{fig:b-compose}). Each model alone produces clean digits. If two fields are gradients of scalar energies, their sum is the gradient of the sum of those energies. Under a Boltzmann interpretation, the corresponding unnormalized densities multiply \citep{wang2025eqm}. Our implicit fields have no enforced scalar potential, so this interpretation motivates the test but does not establish its outcome. The composed samples contain rings and strokes with few clean digits. The disjoint labels make this a negative control. Overlapping attributes such as digit identity and stroke thickness would provide a positive test, with the step size tuned for the magnitude of the summed field.
+To test composition, we trained separate implicit fields on zeros and ones for 20 epochs each and added their outputs during descent. Each field alone produces its training digit. Their sum gives rings and fragments (Figure~\ref{fig:b-compose}). For gradients of Boltzmann energies, addition corresponds to a product of unnormalized densities. The two digit classes have little overlap, and our implicit fields need not admit scalar potentials. This experiment provides a negative control for composition on disjoint conditions.

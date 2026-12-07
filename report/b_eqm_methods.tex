@@ -1,43 +1,10 @@
-% Owner: B (Kevin). Methods > "Equilibrium Matching and EqM-E". Included from main.tex with \input{b_eqm_methods}.
-% Every number here is in results/ (see notes/b_eqm.md for the file behind each one).
-
-\paragraph{Objective.}
-Following \citet{wang2025eqm}, we draw $\gamma\sim\mathcal{U}[0,1]$ and $\epsilon\sim\mathcal{N}(0,I)$, form
-$x_\gamma=\gamma x+(1-\gamma)\epsilon$, and regress a vector field onto the direction from data to noise,
+Following \citet{wang2025eqm}, we draw $\gamma\sim U[0,1]$ and $\epsilon\sim\mathcal N(0,I)$ independently, interpolate $x_\gamma=\gamma x+(1-\gamma)\epsilon$, and minimize
 \begin{equation}
-\mathcal{L}_{\mathrm{EqM}}=\mathbb{E}\,\big\|g_\theta(x_\gamma)-\lambda\,(\epsilon-x)\,c(\gamma)\big\|^2 ,
+\mathcal L_{\mathrm{EqM}}=\mathbb E\left\|g_\theta(x_\gamma)-\lambda(\epsilon-x)c(\gamma)\right\|^2 .
 \label{eq:eqm}
 \end{equation}
-with $\lambda=4$ on MNIST ($1$ in 2D). The decay function $c$ satisfies $c(1)=0$, so the target vanishes at the
-data. We implement the three variants of the specification: linear $c(\gamma)=1-\gamma$; truncated
-$c(\gamma)=1$ for $\gamma\le a$ and $(1-\gamma)/(1-a)$ above, with $a=0.8$ (the paper's default and our
-headline); and piecewise $c(\gamma)=b-\frac{b-1}{a}\gamma$ for $\gamma\le a$ with the same tail, $b=4$. Note
-that $c(0)=1$ for linear and truncated but $c(0)=b=4$ for piecewise; this matters for sampling
-(Section~\ref{sec:abl-decay}).
+The default decay is $c(\gamma)=1$ up to $a=0.8$, followed by $(1-\gamma)/(1-a)$. We set $\lambda=4$ on images and 1 in 2D. The linear ablation uses $1-\gamma$ throughout. The piecewise ablation replaces the constant segment with a line from $c(0)=4$ to $c(a)=1$.
 
-\paragraph{Implicit EqM and explicit EqM-E.}
-Both use the same time-unconditional U-Net $f_\theta:\mathbb{R}^{1\times32\times32}\to\mathbb{R}^{1\times32\times32}$
-(width 64, channel multipliers 1--2--2, one residual block per level, GroupNorm, SiLU; 3.78M parameters, slightly
-above the $\approx$3M of the specification). It has no $\gamma$ or noise-level input, so it must represent a
-single landscape for all noise levels. \emph{Implicit} EqM uses the output directly, $g_\theta=f_\theta$; a scalar potential is guaranteed only if the field is conservative. \emph{Explicit} EqM-E defines
-$E_\theta(x)=\langle x,f_\theta(x)\rangle$ and uses $g_\theta=\nabla_x E_\theta$, obtained by differentiating
-through the input with \texttt{create\_graph=True}; the loss then needs a second backward pass (double
-backpropagation). Both are trained with Adam (lr $10^{-4}$, $\beta=(0.9,0.999)$, cosine decay, batch 128, no
-gradient clipping) for 40 epochs, with checkpoints every 10 epochs and three seeds for the headline models.
-\textbf{Both trained on the first attempt with the paper's defaults}; no run diverged, and the final training
-loss was $1.82$ (EqM) and $1.80$ (EqM-E) for every seed.
+On images, the backbone $f_\theta$ is a time-unconditional U-Net with 3.78M parameters, width 64, channel multipliers $(1,2,2)$, one residual block per level, GroupNorm and SiLU. Implicit EqM uses $g_\theta=f_\theta$. Explicit EqM-E sets $E_\theta(x)=\langle x,f_\theta(x)\rangle$ and $g_\theta=f_\theta+J_{f_\theta}^{\top}x$. Differentiating the regression loss then requires derivatives of the input gradient with respect to the model parameters. Both models use Adam with a cosine learning-rate schedule, initial rate $10^{-4}$ and batch size 128 on MNIST. All six headline runs completed on their first training attempt.
 
-\paragraph{Sampling.}
-Samples are produced by gradient descent $x_{k+1}=x_k-\eta\,g_\theta(x_k)$ with $\eta=0.02$ and 100 steps by
-default, by Nesterov momentum ($\mu=0.3$, $\eta/2$), or by adaptive stopping (a sample stops once
-$\|g_\theta(x)\|/\sqrt{d}<\tau=0.02$, capped at 200 steps). One NFE is one evaluation of $g_\theta$; for EqM-E
-this is a forward and a backward pass, so its wall-clock cost per NFE is higher (Table~\ref{tab:b-implicit-explicit}).
-
-\paragraph{Sampler initialization (a deviation from the specification).}
-The specification starts EqM from uniform noise, but Eq.~\eqref{eq:eqm} only ever shows the network Gaussian noise
-at $\gamma=0$, while $\mathcal{U}[-1,1]$ has per-pixel standard deviation $0.58$ instead of $1$. Starting
-from uniform noise, implicit EqM reaches a final-epoch FID of $184.6\pm9.2$ (3 seeds), and it gets \emph{worse}
-during training (seed 0: 108 at epoch 10, 194 at epoch 40). Starting from $\mathcal{N}(0,I)$ it reaches
-$23.2\pm2.0$. We therefore initialize the headline MNIST EqM and EqM-E samplers from $\mathcal{N}(0,I)$. EqM-E is much
-less sensitive to this choice (seed 0: 64.2 uniform vs.\ 54.5 Gaussian), presumably because its field is
-constrained to be a gradient and therefore extrapolates more smoothly off the noise shell.
+Sampling takes steps $x\leftarrow x-\eta g_\theta(x)$ with $\eta=0.02$ on images and $0.05$ in 2D. Nesterov sampling uses momentum 0.3 and half the step size. The adaptive sampler stops individual images when $\|g_\theta(x)\|/\sqrt{1024}<0.02$, with a cap of 200 evaluations. The 2D samplers start uniformly on $[-2,2]^2$. On MNIST we report Gaussian starts for EqM, matching the training noise, and measure uniform starts separately to quantify this departure from the shared initialization.
