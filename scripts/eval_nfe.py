@@ -43,6 +43,7 @@ def main():
     if eqm and not a.no_extras:
         jobs += [("nesterov", cfg["sample_steps"], {}), ("adaptive", max(budgets), {})]
     out = {"run": Path(a.run).name, "model": cfg["model"], "seed": cfg["seed"], "epoch": epoch, "init": init,
+           "n": a.n,
            "noise": a.noise, "points": []}
     for sampler, steps, kw in jobs:
         if eqm and a.noise is not None:

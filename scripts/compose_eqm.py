@@ -5,8 +5,7 @@
     python scripts/compose_eqm.py --runs runs/eqm_c0 runs/eqm_c1
 
 -> results/compose/<a>+<b>.png  (rows: model A alone, model B alone, A+B)
-TODO(EqM owner): decide what "class-conditional" means for the report (single class vs. class sets),
-and whether to weight the fields; [3] Sec. on compositionality is the reference.
+The report uses fields fitted to digits 0 and 1 separately and adds their outputs with equal weights.
 """
 import argparse
 import sys
@@ -31,10 +30,10 @@ def main():
     a = ap.parse_args()
     dev = get_device()
     (ma, cfg, _), (mb, _, _) = [load_model(Path(r), "final", dev) for r in a.runs]
+    seed_all(0)
     x0 = init_noise(a.n, ma.shape, a.init, dev)
     rows = []
     for field in (ma.field, mb.field, lambda z: ma.field(z) + mb.field(z)):
-        seed_all(0)
         with torch.no_grad():
             x, _ = gradient_descent(lambda z: field(z).detach(), x0, a.steps, cfg["gd_eta"])
         rows.append(x.cpu())

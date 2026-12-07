@@ -106,12 +106,16 @@ python scripts/run_cd_sweep.py --stage 10 --jobs 4 --gpus 0
 python scripts/run_cd_sweep.py --stage 40 --best sweep_lr3e-4 sweep_nosn --jobs 2 --gpus 0
 ```
 
+Each 40-epoch finalist starts from the original initialization and uses a 40-epoch cosine schedule. The seven screening runs use 10-epoch schedules. Both stages evaluate 500 generated images against the same 5,000-image reference. The headline model comparison uses 2,000 generated images.
+
 **5. Composition (5(e))**
 ```bash
 python train.py --config configs/eqm.yaml --set "classes=[0]" name=eqm_c0 epochs=20
 python train.py --config configs/eqm.yaml --set "classes=[1]" name=eqm_c1 epochs=20
 python scripts/compose_eqm.py --runs runs/eqm_c0 runs/eqm_c1
 ```
+
+The committed composition grid reproduces the paper exactly. Its three rows share the same initial draws. The original run did not record a seed for those draws. The command above now fixes that seed at 0 for repeatable new grids on the same backend.
 
 For the complete EqM evaluation commands, see `jobs/b_2_eval.txt`. Reproduce the three implicit
 uniform-start controls and piecewise step-size ablation from their trained checkpoints with
@@ -136,9 +140,8 @@ python scripts/make_figures.py
 | 2D sanity figure | step 1 | `figures/2d_sanity.pdf` |
 | Heavy-mode fraction table (5a) | step 1 + 6 | `figures/tables/heavy_mode.tex` |
 | MNIST sample grids (incl. RBM) | step 3 `eval_fid` | `results/grids/*.png` |
-| CD mini-sweep table | step 4 + 6 | `figures/tables/cd_sweep_stage{10,40}.tex` |
-| FID over training epochs | step 3 + 6 | `figures/fid_over_epochs.pdf`, `tables/headline_fid.tex` |
-| FID vs NFE | step 3 + 6 | `figures/fid_vs_nfe.pdf` |
+| CD mini-sweep tables and finalist grids | step 4 + 6 | `figures/tables/cd_sweep_stage{10,40}.tex`, `figures/cd_finalist_grids.pdf` |
+| FID vs NFE and FID over training epochs | step 3 + 6 | `figures/mnist_sampling.pdf`, `figures/tables/headline_fid.tex` |
 | OOD ROC curves, AUROC table | step 3 + 6 | `figures/ood_roc.pdf`, `tables/ood_auroc.tex` |
 | Cost table | step 3 + 6 | `figures/tables/cost.tex` |
 | Implicit/explicit and decay tables | step 3 + 6 | `figures/tables/eqm_budgets.tex`, `figures/tables/eqm_decay.tex` |

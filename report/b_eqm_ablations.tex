@@ -3,15 +3,15 @@
 \caption{Final-checkpoint MNIST FID by sampler, averaged over three seeds. The adaptive rule used 197 evaluations per image for EqM and 199 for EqM-E on average.}\label{tab:b-implicit-explicit}
 \input{../figures/tables/eqm_budgets.tex}
 \end{table}
-Both parameterizations form recognizable digits within 50 descent steps (Table~\ref{tab:b-implicit-explicit}). Explicit EqM has the lower mean FID at 20 steps, but continuing from 50 to 200 raises its FID from 27.0 to 182.7. Its 100-step grid contains many narrow strokes (Figure~\ref{fig:b-grids}). Implicit EqM stays between 23.2 and 26.7 across the same budgets. Adaptive stopping saves only one to three evaluations on average. Nesterov gives the lowest measured implicit-EqM FID, $20.1\pm1.7$ at 100 evaluations. We would choose implicit EqM for these digits given its lower training cost, stronger KMNIST ranking and wider range of effective sampling budgets. An application requiring a scalar energy has a reason to retain EqM-E.
+Both parameterizations reach similar FID at 50 descent steps (Table~\ref{tab:b-implicit-explicit}). Explicit EqM has the lower mean FID at 20 steps, but continuing from 50 to 200 raises its FID from 27.0 to 182.7. Its 100-step grid contains many narrow strokes (Figure~\ref{fig:b-grids}). Implicit EqM stays between 23.2 and 26.6 across the same budgets. Adaptive stopping saves only one to three evaluations on average. Nesterov gives the lowest measured implicit-EqM FID, $20.1\pm1.7$ at 100 evaluations. We would choose implicit EqM for these digits given its lower training cost, stronger KMNIST ranking and wider range of effective sampling budgets. An application requiring a scalar energy has a reason to retain EqM-E.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.32\linewidth]{grids/eqm_s0_e040.png}\hfill
 \includegraphics[width=0.32\linewidth]{grids/eqme_s0_e040.png}\hfill
 \includegraphics[width=0.32\linewidth]{grids/eqm_piecewise_s0_e040.png}
 \caption{Final-epoch samples, seed 0, 100 GD steps with $\eta=0.02$ from the same $\mathcal{N}(0,I)$ draws.
-Left: implicit EqM (FID 26.1). Middle: explicit EqM-E (FID 54.5); many thin vertical strokes.
-Right: EqM with the piecewise decay function (FID 181.3); the effect of reducing its step size appears in Table~\ref{tab:b-decay}.}
+From left to right, implicit EqM (FID 26.1), explicit EqM-E (54.5) and piecewise-decay EqM (181.3). The explicit model produces many thin vertical strokes.
+Table~\ref{tab:b-decay} shows how the piecewise model responds to a smaller step.}
 \label{fig:b-grids}
 \end{figure}
 
@@ -30,7 +30,7 @@ Adding independent Gaussian noise of standard deviation 0.03 per update restores
 \centering
 \includegraphics[width=\linewidth]{compose/eqm_c0+eqm_c1.png}
 \caption{Composition with two class-conditional EqM models trained only on 0s and only on 1s (20 epochs each),
-200 GD steps from the same $\mathcal{N}(0,I)$ draws. Rows: $f_0$ alone, $f_1$ alone, $f_0+f_1$.}
+200 GD steps from the same $\mathcal{N}(0,I)$ draws. From top to bottom the rows use $f_0$ alone, $f_1$ alone and $f_0+f_1$.}
 \label{fig:b-compose}
 \end{figure}
 
