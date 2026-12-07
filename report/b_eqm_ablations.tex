@@ -25,7 +25,7 @@ With the default step size, truncated decay reaches FID 29.9 after 20 steps. Lin
 Changing only the starting distribution also changes performance. At 100 steps from uniform noise, implicit EqM reached $184.6\pm9.2$ over three seeds, compared with $23.2\pm2.0$ from Gaussian noise. For explicit EqM the seed-0 scores were 64.2 and 54.5, respectively. The Gaussian start matches the noise distribution seen at the $\gamma=0$ training endpoint.
 
 \subsection{Noise and field composition}
-Adding independent Gaussian noise of standard deviation 0.03 per update restores some within-mode spread in 2D (Figure~\ref{fig:2dnoise}). Implicit EqM retains a heavy-mode fraction of 0.802, while EqM-E shifts from 0.784 to 0.903. On MNIST, the same noise worsens seed-0 FID at 100 steps from 26.1 to 40.4 for implicit EqM and from 54.5 to 60.1 for EqM-E.
+Adding independent Gaussian noise of standard deviation 0.03 per update restores some within-mode spread in 2D (Figure~\ref{fig:2dnoise}). Across three training seeds, noisy implicit EqM gives a mean heavy-mode fraction of 0.802, while EqM-E shifts from 0.784 to 0.903. On MNIST, the same noise worsens seed-0 FID at 100 steps from 26.1 to 40.4 for implicit EqM and from 54.5 to 60.1 for EqM-E.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{compose/eqm_c0+eqm_c1.png}

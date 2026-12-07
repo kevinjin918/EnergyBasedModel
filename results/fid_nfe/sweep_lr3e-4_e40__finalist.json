@@ -1,0 +1,60 @@
+{
+  "run": "sweep_lr3e-4_e40",
+  "model": "cd",
+  "seed": 0,
+  "epoch": 40,
+  "init": "uniform",
+  "noise": null,
+  "points": [
+    {
+      "sampler": "langevin",
+      "steps": 10,
+      "nfe": 10.0,
+      "fid": 1077.5025362831284,
+      "sample_sec": 0.6966184310149401
+    },
+    {
+      "sampler": "langevin",
+      "steps": 20,
+      "nfe": 20.0,
+      "fid": 606.8396496364326,
+      "sample_sec": 0.6937220171093941
+    },
+    {
+      "sampler": "langevin",
+      "steps": 50,
+      "nfe": 50.0,
+      "fid": 372.481707327134,
+      "sample_sec": 1.7133916029706597
+    },
+    {
+      "sampler": "langevin",
+      "steps": 100,
+      "nfe": 100.0,
+      "fid": 281.3040336786312,
+      "sample_sec": 3.416285759070888
+    },
+    {
+      "sampler": "langevin",
+      "steps": 200,
+      "nfe": 200.0,
+      "fid": 182.95622727160207,
+      "sample_sec": 6.830697105033323
+    },
+    {
+      "sampler": "langevin",
+      "steps": 400,
+      "nfe": 400.0,
+      "fid": 86.54078688986647,
+      "sample_sec": 13.701780731091276
+    },
+    {
+      "sampler": "langevin",
+      "steps": 1000,
+      "nfe": 1000.0,
+      "fid": 22.085539068867092,
+      "sample_sec": 34.19572422490455
+    }
+  ],
+  "n": 2000
+}

@@ -104,9 +104,10 @@ python scripts/eval_nfe.py  --run runs/eqm_s0 --noise 0.03 --tag noise          
 ```bash
 python scripts/run_cd_sweep.py --stage 10 --jobs 4 --gpus 0
 python scripts/run_cd_sweep.py --stage 40 --best sweep_lr3e-4 sweep_nosn --jobs 2 --gpus 0
+python scripts/eval_nfe.py --run runs/sweep_lr3e-4_e40 --n 2000 --init uniform --tag finalist
 ```
 
-Each 40-epoch finalist starts from the original initialization and uses a 40-epoch cosine schedule. The seven screening runs use 10-epoch schedules. Both stages evaluate 500 generated images against the same 5,000-image reference. The headline model comparison uses 2,000 generated images.
+Each 40-epoch finalist starts from the original initialization and uses a 40-epoch cosine schedule. The seven screening runs use 10-epoch schedules. The screen ran on an A100. The higher-learning-rate finalist ran on an RTX 5000 Ada and the finalist without spectral normalization on an RTX 6000 Ada. Both stages evaluate 500 generated images against the same 5,000-image reference. The higher learning rate retained first place at epoch 40. Its separate seven-budget evaluation uses 2,000 generated images per budget and sampling seed 123, the same protocol as the headline curves.
 
 **5. Composition (5(e))**
 ```bash
