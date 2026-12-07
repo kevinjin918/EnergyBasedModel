@@ -1,0 +1,84 @@
+[
+  {
+    "variant": "sweep_lr3e-4",
+    "overrides": [
+      "lr=3e-4"
+    ],
+    "status": "ok",
+    "failed": false,
+    "fid500": 353.7799484105651,
+    "fid500_by_epoch": {
+      "10": 353.7799484105651
+    }
+  },
+  {
+    "variant": "sweep_nosn",
+    "overrides": [
+      "spectral_norm=false"
+    ],
+    "status": "ok",
+    "failed": false,
+    "fid500": 428.6176276051399,
+    "fid500_by_epoch": {
+      "10": 428.6176276051399
+    }
+  },
+  {
+    "variant": "sweep_noclip",
+    "overrides": [
+      "ld_clip=null"
+    ],
+    "status": "ok",
+    "failed": false,
+    "fid500": 482.5066393055197,
+    "fid500_by_epoch": {
+      "10": 482.5066393055197
+    }
+  },
+  {
+    "variant": "sweep_base",
+    "overrides": [],
+    "status": "ok",
+    "failed": false,
+    "fid500": 484.4212710773222,
+    "fid500_by_epoch": {
+      "10": 484.4212710773222
+    }
+  },
+  {
+    "variant": "sweep_eta30",
+    "overrides": [
+      "ld_eta=30"
+    ],
+    "status": "ok",
+    "failed": false,
+    "fid500": 542.4131261438702,
+    "fid500_by_epoch": {
+      "10": 542.4131261438702
+    }
+  },
+  {
+    "variant": "sweep_alpha1",
+    "overrides": [
+      "cd_alpha=1"
+    ],
+    "status": "ok",
+    "failed": false,
+    "fid500": 570.7912841006298,
+    "fid500_by_epoch": {
+      "10": 570.7912841006298
+    }
+  },
+  {
+    "variant": "sweep_eta1",
+    "overrides": [
+      "ld_eta=1"
+    ],
+    "status": "ok",
+    "failed": false,
+    "fid500": 1491.0396450820672,
+    "fid500_by_epoch": {
+      "10": 1491.0396450820672
+    }
+  }
+]

@@ -1,0 +1,59 @@
+{
+  "run": "cd_s2",
+  "model": "cd",
+  "seed": 2,
+  "epoch": 40,
+  "init": "uniform",
+  "noise": null,
+  "points": [
+    {
+      "sampler": "langevin",
+      "steps": 10,
+      "nfe": 10.0,
+      "fid": 1122.575197704711,
+      "sample_sec": 1.589521887999581
+    },
+    {
+      "sampler": "langevin",
+      "steps": 20,
+      "nfe": 20.0,
+      "fid": 688.2927534093496,
+      "sample_sec": 2.134336336999695
+    },
+    {
+      "sampler": "langevin",
+      "steps": 50,
+      "nfe": 50.0,
+      "fid": 468.20467865840146,
+      "sample_sec": 5.289137257997936
+    },
+    {
+      "sampler": "langevin",
+      "steps": 100,
+      "nfe": 100.0,
+      "fid": 340.436563226943,
+      "sample_sec": 10.513228921998234
+    },
+    {
+      "sampler": "langevin",
+      "steps": 200,
+      "nfe": 200.0,
+      "fid": 235.21662918142965,
+      "sample_sec": 21.027567871002248
+    },
+    {
+      "sampler": "langevin",
+      "steps": 400,
+      "nfe": 400.0,
+      "fid": 105.63919985877192,
+      "sample_sec": 42.023842763002904
+    },
+    {
+      "sampler": "langevin",
+      "steps": 1000,
+      "nfe": 1000.0,
+      "fid": 19.455510186558968,
+      "sample_sec": 103.84346377999827
+    }
+  ]
+}

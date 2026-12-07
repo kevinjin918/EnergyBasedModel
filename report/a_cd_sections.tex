@@ -1,0 +1,80 @@
+% Role A (CD family) report sections. Owner: A (Harish).
+% Usage in main.tex:  \input{a_cd_sections.tex}  -- or paste each block into its subsection.
+% All numbers come from results/*.json (A100-SXM4-40GB, Jetstream2). FID: 2000 samples vs 5000 MNIST
+% test images on our own classifier; not comparable to published FIDs.
+
+% ---------------------------------------------------------------- Methods
+\subsection{Contrastive divergence: GB-RBM and deep energy}
+\paragraph{Gaussian--Bernoulli RBM.} The RBM has 1024 Gaussian visible units ($\sigma=0.5$) and 512 binary hidden
+units (0.53M parameters), with free energy
+$F(v)=\tfrac{\|v-c\|^2}{2\sigma^2}-\sum_j \mathrm{softplus}(b_j+v^\top W_{:j}/\sigma^2)$.
+We train it with CD-$k$, $k\in\{1,5\}$: the negative phase runs $k$ block-Gibbs sweeps
+($v\!\to\!h\!\to\!v$) started at the data batch, and the loss is $\mathbb{E}[F(x^+)]-\mathbb{E}[F(x^-)]$
+(Adam, lr $10^{-4}$, 40 epochs). Samples for evaluation use $10^3$ Gibbs sweeps from uniform noise and return the
+mean of $p(v\mid h)$.
+
+\paragraph{Deep CNN energy.} The deep EBM is a 6-layer CNN with spectral normalization (1.15M parameters), trained
+with persistent CD following the IGEBM recipe \citep{du2019igebm}. Negatives come from a 10k-sample replay buffer
+(5\% re-initialized from uniform noise each step) refined by 60 Langevin steps
+$x\leftarrow x-\eta\,\mathrm{clip}(\nabla_x E,0.01)+\sigma\xi$ with $\eta=10$, $\sigma=0.005$, clamped to $[-1,1]$.
+The loss is $\mathbb{E}[E(x^+)]-\mathbb{E}[E(x^-)]+\alpha\,\mathbb{E}[E(x^+)^2+E(x^-)^2]$ with $\alpha=0.1$ and no
+gradient through the sampler (Adam, lr $10^{-4}$, $\beta_1=0$, grad-clip 1, cosine schedule, 40 epochs).
+In 2D the same objective trains an MLP energy with unadjusted Langevin ($\eta=0.01$, $\sigma=\sqrt{2\eta}$).
+Following the spec, we never use the loss or the energy gap as a health check (the gap tends to $1/(2\alpha)$
+whether or not sampling works); CD runs are judged only by samples and FID, and we report the final epoch.
+
+% ---------------------------------------------------------------- Experiments: 2D
+\paragraph{2D, CD.} All three seeds populate both modes, but the heavy-mode fraction is
+$0.514\pm0.008$ (0.515 / 0.521 / 0.505) instead of 0.80. This matches what Langevin gives on the \emph{true}
+energy at small step size: chains started from symmetric uniform noise do not cross the energy barrier, so the
+mode weights reflect the initial basin split, not the learned density. The error is in the sampler, not the
+objective.
+
+% ---------------------------------------------------------------- Experiments: MNIST
+\paragraph{CD sample quality vs.\ compute.} With the default 200-step Langevin sampler from uniform noise, the
+CNN-EBM reaches final-epoch FID $242\pm11$ (255 / 236 / 235). FID improves monotonically over training
+(epoch 10: 494 / 723 / 858), so we see no late collapse at 40 epochs. Sample quality is limited by the sampler,
+not the model: with 1000 Langevin steps the same checkpoints reach FID $23.1\pm3.2$, on par with EqM's
+$23.2\pm2.0$ at 100 gradient steps, i.e.\ CD needs about $10\times$ the NFE for the same quality. Starting
+50-step chains from the persistent replay buffer instead of noise gives FID 30.2 (seed 0), which shows that the
+trained buffer, not short-run sampling from scratch, holds the good samples.
+
+\paragraph{RBM.} The GB-RBM's samples stay blurry: final FID $644\pm28$ for CD-1 (654 / 666 / 612) and 614 for
+CD-5. FID is almost flat in the number of Gibbs sweeps (10 to 1000 sweeps: 687$\to$654 for CD-1 seed 0), so
+longer chains do not help. CD-5 samples look slightly sharper and more digit-like than CD-1: with chains
+started at the data, CD-1 negatives barely leave the data, so the gradient mostly lowers the free energy of
+points next to the data and leaves spurious modes far away untouched. Five Gibbs sweeps reach further, which
+sculpts more of the landscape, at 1.6$\times$ the training cost (32.8 vs.\ 19.9 s/epoch).
+
+\paragraph{OOD.} Energies trained with CD are strong OOD detectors. The CNN-EBM separates MNIST from
+FashionMNIST perfectly (AUROC 1.000 on all seeds) and from KMNIST with AUROC $0.995\pm0.002$. The RBM free energy
+reaches $0.962\pm0.001$ (Fashion) and $0.983\pm0.001$ (KMNIST).
+
+\paragraph{Cost (A100-SXM4-40GB, one job alone).} CNN-CD training costs 387 s/epoch (60 Langevin steps per
+batch), about $27\times$ EqM (14.5 s/epoch) and $19\times$ the RBM (19.9 s/epoch). Sampling 1000 images with 200
+Langevin steps takes 15.3 s.
+
+% ---------------------------------------------------------------- Mini-sweep
+\subsection{How hard is CD to tune? (mini-sweep)}
+We varied one setting at a time around the IGEBM recipe and trained each variant for 10 epochs (seed 0;
+FID@500, 200-step Langevin from noise; Table~\ref{tab:cd_sweep}). No run diverged, but every variant is far from
+usable at 10 epochs (FID@500 between 354 and 1491). Raising the learning rate to $3\!\times\!10^{-4}$ helped most
+(354 vs.\ 484 for the base recipe), and removing spectral normalization (429) or gradient clipping (483) did not
+hurt at this horizon. Changing the sampler hurt: $\eta=30$ (542) or $\eta=1$ (1491, chains barely move from noise),
+and so did a stronger regularizer, $\alpha=1$ (571). The sensitivity is concentrated in the sampler settings.
+Because of the compute budget we did not run the 40-epoch stage, so we cannot say whether the 10-epoch ranking
+holds.
+% \input{../figures/tables/cd_sweep_stage10.tex}   % built by scripts/make_figures.py sweep
+
+% ---------------------------------------------------------------- 5(f)
+\subsection*{5(f) RBM vs.\ deep EBM under the same objective}
+Both models are trained by contrastive divergence, but they differ in two ways that matter more than the
+objective. (1) \emph{Expressiveness:} the RBM's energy is a sum of softplus features of a single linear layer,
+which can only represent blurry, roughly prototype-like modes. The CNN energy can represent stroke-level
+structure. (2) \emph{Negative sampling:} the RBM uses exact block-Gibbs conditionals but short chains started at
+the data (CD-$k$), while the deep EBM uses persistent chains with a replay buffer, which explore much further
+from the data. The result is a gap of about $10\times$ in FID (644 vs.\ 23 with long chains), even though both
+energies rank in-distribution data well (OOD AUROC 0.96--1.00). The two models fail in different places: the
+RBM's limit is model capacity, since more Gibbs sweeps do not help, while the deep EBM's limit is mixing, since
+more Langevin steps help a lot. So for CD training, the capacity of the energy and the quality of the negative
+samples must both be addressed.

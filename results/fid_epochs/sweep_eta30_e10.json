@@ -1,0 +1,18 @@
+{
+  "run": "sweep_eta30_e10",
+  "tag": "",
+  "n": 500,
+  "points": [
+    {
+      "epoch": 10,
+      "fid": 542.4131261438702,
+      "nfe": 200.0,
+      "sample_sec": 13.637061450999681
+    }
+  ],
+  "model": "cd",
+  "seed": 0,
+  "sampler": "langevin",
+  "steps": 200,
+  "init": "uniform"
+}

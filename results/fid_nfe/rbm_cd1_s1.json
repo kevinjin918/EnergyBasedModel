@@ -1,0 +1,59 @@
+{
+  "run": "rbm_cd1_s1",
+  "model": "rbm",
+  "seed": 1,
+  "epoch": 40,
+  "init": "uniform",
+  "noise": null,
+  "points": [
+    {
+      "sampler": "gibbs",
+      "steps": 10,
+      "nfe": 10.0,
+      "fid": 711.2402691852892,
+      "sample_sec": 0.4531557909995172
+    },
+    {
+      "sampler": "gibbs",
+      "steps": 20,
+      "nfe": 20.0,
+      "fid": 678.226291967194,
+      "sample_sec": 0.2032884500004002
+    },
+    {
+      "sampler": "gibbs",
+      "steps": 50,
+      "nfe": 50.0,
+      "fid": 657.1216708711758,
+      "sample_sec": 0.3728033509996749
+    },
+    {
+      "sampler": "gibbs",
+      "steps": 100,
+      "nfe": 100.0,
+      "fid": 664.9688231548984,
+      "sample_sec": 0.6751597709990165
+    },
+    {
+      "sampler": "gibbs",
+      "steps": 200,
+      "nfe": 200.0,
+      "fid": 648.2031075809095,
+      "sample_sec": 1.3058866339997621
+    },
+    {
+      "sampler": "gibbs",
+      "steps": 400,
+      "nfe": 400.0,
+      "fid": 661.0126426222014,
+      "sample_sec": 2.5483231759990304
+    },
+    {
+      "sampler": "gibbs",
+      "steps": 1000,
+      "nfe": 1000.0,
+      "fid": 665.7267723346347,
+      "sample_sec": 6.321270561000347
+    }
+  ]
+}
