@@ -1,0 +1,8 @@
+{
+  "run": "2d_cd_s2",
+  "model": "cd",
+  "seed": 2,
+  "heavy_fraction": 0.5049999952316284,
+  "nfe": 200.0,
+  "noise": null
+}

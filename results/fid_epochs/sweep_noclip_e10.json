@@ -1,0 +1,18 @@
+{
+  "run": "sweep_noclip_e10",
+  "tag": "",
+  "n": 500,
+  "points": [
+    {
+      "epoch": 10,
+      "fid": 482.5066393055197,
+      "nfe": 200.0,
+      "sample_sec": 10.960056473002624
+    }
+  ],
+  "model": "cd",
+  "seed": 0,
+  "sampler": "langevin",
+  "steps": 200,
+  "init": "uniform"
+}

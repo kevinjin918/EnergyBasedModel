@@ -1,0 +1,11 @@
+{
+  "run": "cost_cd",
+  "model": "cd",
+  "device": "NVIDIA A100-SXM4-40GB",
+  "train_device": "NVIDIA A100-SXM4-40GB",
+  "sec_per_epoch": 386.8494373039998,
+  "sample_sec_per_1000": 15.26695641599963,
+  "steps": 200,
+  "nfe": 200.0,
+  "n_params": 1148353
+}

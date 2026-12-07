@@ -1,0 +1,18 @@
+{
+  "run": "sweep_base_e10",
+  "tag": "",
+  "n": 500,
+  "points": [
+    {
+      "epoch": 10,
+      "fid": 484.4212710773222,
+      "nfe": 200.0,
+      "sample_sec": 12.777260445000138
+    }
+  ],
+  "model": "cd",
+  "seed": 0,
+  "sampler": "langevin",
+  "steps": 200,
+  "init": "uniform"
+}

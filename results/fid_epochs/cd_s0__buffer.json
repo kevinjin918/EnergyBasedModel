@@ -1,0 +1,18 @@
+{
+  "run": "cd_s0",
+  "tag": "buffer",
+  "n": 2000,
+  "points": [
+    {
+      "epoch": 40,
+      "fid": 30.16014556971004,
+      "nfe": 50.0,
+      "sample_sec": 6.815273051000986
+    }
+  ],
+  "model": "cd",
+  "seed": 0,
+  "sampler": "langevin",
+  "steps": 50,
+  "init": "buffer"
+}

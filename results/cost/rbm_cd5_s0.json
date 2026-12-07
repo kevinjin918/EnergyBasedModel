@@ -1,0 +1,11 @@
+{
+  "run": "rbm_cd5_s0",
+  "model": "rbm",
+  "device": "NVIDIA A100-SXM4-40GB",
+  "train_device": "NVIDIA A100-SXM4-40GB",
+  "sec_per_epoch": 32.776744629874976,
+  "sample_sec_per_1000": 3.7026642920000086,
+  "steps": 1000,
+  "nfe": 1000.0,
+  "n_params": 525824
+}
